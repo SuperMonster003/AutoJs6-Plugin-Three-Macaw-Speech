@@ -418,6 +418,12 @@ Los planes, las decisiones de diseño y el progreso se registran como lista de v
 
 ******
 
+#### v1.6.3
+
+_2026/11/21_
+
+- `Corrección` Problema por el que, con la apariencia siguiendo a AutoJs6 y un idioma o modo nocturno del sistema distintos de los de AutoJs6, las pantallas se mostraban a veces un instante con el idioma y el modo nocturno del sistema (por ejemplo, un destello negro) al abrir una pantalla del complemento o volver a ella, o tras cambiar la apariencia en los ajustes
+
 #### v1.6.2
 
 _2026/11/20_
@@ -431,20 +437,6 @@ _2026/11/17_
 - `Corrección` En algunos sistemas (por ejemplo HyperOS), al iniciar un dictado o una palabra de activación con AutoJs6 en segundo plano, el sistema bloqueaba el servicio en primer plano de micrófono del complemento sin ningún error. Después el complemento ya no iniciaba ese servicio para ninguna sesión, ni siquiera para las iniciadas con AutoJs6 de nuevo en primer plano, así que la grabación podía quedar silenciada cuando AutoJs6 pasaba a segundo plano o se apagaba la pantalla, hasta reiniciar el complemento. Ahora una sesión bloqueada recibe un evento warning con el código PERMISSION_DENIED, y la siguiente sesión vuelve a iniciar el servicio en primer plano. Los servicios en primer plano de la descarga de modelos (incluido speech.models.install() desde scripts) y del reconocimiento de archivos de Probar tenían el mismo problema y también están corregidos
 - `Mejora` La descarga de modelos usa ahora el mismo componente que el centro de complementos de AutoJs6: al reanudar comprueba si el archivo del servidor ha sido reemplazado y, si es así, empieza desde el principio, de modo que nunca se juntan dos versiones; un archivo reanudado que no supera la verificación se descarga entero una vez más en lugar de fallar al instante; el SHA-256 se calcula mientras se descarga, así que el archivo terminado ya no se vuelve a leer entero y los modelos grandes empiezan a instalarse antes; los servidores ocupados (HTTP 408 / 429) también se reintentan automáticamente
 - `Mejora` Tras actualizar desde la 1.6.0 o una versión anterior, la descarga inacabada de un modelo continúa desde la parte ya descargada, y un modelo descargado pero aún no instalado se usa tal cual en lugar de descargarse otra vez
-
-#### v1.6.0
-
-_2026/11/07_
-
-- `Aviso` Cargar de antemano los motores de voz desde un script (speech.prepare, speech.prepareAsync, speech.release), la opción keepLoaded de listen / wake, la opción background de wake y gestionar la palabra de activación permanente desde un script (speech.resident) requieren AutoJs6 6.8.1 o posterior (aún no publicada). Con un AutoJs6 anterior, la acción "Ejecutar un script" de una palabra de activación abre el script como el panel de dictado, o muestra la notificación "Toca para ejecutar el script" si no está permitido; el dictado, las palabras de activación, la síntesis de voz y los demás usos existentes no cambian
-- `Aviso` Exportar e importar los ajustes junto con AutoJs6 (desde la 1.5.0) sigue requiriendo AutoJs6 6.8.1 o posterior
-- `Función` Los scripts pueden cargar de antemano los motores de voz: llame a speech.prepare() al comienzo del script y el primer speech.listen ya no espera a que se cargue el modelo. En nuestras pruebas, después de que el sistema cerrara el complemento, el primer dictado empezó en 0,08 segundos en vez de 1,4 segundos (OnePlus) y en 0,25 segundos en vez de 4,2 segundos (Sony G8441), porque la carga pasó al prepare del comienzo del script. Los motores siguen cargados hasta que se llama a speech.release() o termina el script
-- `Función` speech.listen y speech.wake tienen una nueva opción keepLoaded: true conserva los motores que usó la sesión hasta que se llama a speech.release() o termina el script; un número de 1 a 1440 los conserva esos minutos más después de que termine la sesión. Un script que vuelve a dictar al cabo de un rato no tiene que volver a cargar el modelo
-- `Función` El ajuste "Liberar modelos inactivos" tiene una nueva opción "Nunca": los modelos usados se quedan en memoria, así que el siguiente reconocimiento empieza lo antes posible, a cambio de que el complemento ocupe esa memoria todo el tiempo (cada modelo, aproximadamente su tamaño instalado); aun así se liberan cuando al teléfono le falta memoria. Esta opción también se exporta e importa con los ajustes de AutoJs6
-- `Función` Cada palabra de activación permanente tiene su propia acción: abrir el panel de dictado (el comportamiento anterior, que conservan las palabras ya guardadas), ejecutar un script de AutoJs6 (con argumentos si hace falta, también en segundo plano y con la pantalla bloqueada; el script lee la palabra y los argumentos de execArgv), enviar una difusión a AutoJs6 (para sus tareas activadas por difusión; un ajuste la envía también a otras aplicaciones) o solo mostrar "Toca para hablar". Las palabras de activación se editan ahora una a una en una lista, el script se puede elegir entre los archivos y el límite sube de 5 a 10 palabras; las palabras y sus acciones también se exportan e importan con los ajustes de AutoJs6
-- `Función` Los scripts pueden gestionar la palabra de activación permanente: speech.resident.get / set leen y escriben las palabras y sus acciones, enable / disable la activan y desactivan, on("hit") recibe cada detección (sea cual sea la acción de la palabra). Si el sistema no permite iniciarla en segundo plano, enable() devuelve { started: false, restartNeeded: true }: el interruptor queda guardado y se aplica la próxima vez que se abra el complemento o al tocar la notificación "Toca para reanudar la palabra de activación permanente"
-- `Función` speech.wake añade la opción background: una sesión de palabra de activación abierta con background: true escucha en segundo plano junto con la palabra de activación permanente, se pausa y cede el micrófono cuando un script u otra app empieza un dictado, comienza una sesión de activación en primer plano o se abre el panel de dictado del complemento, y se reanuda en el orden en que se abrieron cuando eso termina; la nueva sesión ya no falla porque el micrófono esté ocupado. La sesión recibe los eventos paused / resumed (con el motivo listen, wake o plugin). Estas sesiones y la palabra de activación permanente comparten una sola grabación; hasta 4 sesiones de activación en segundo plano a la vez en todo el complemento
-- `Mejora` La búsqueda de actualizaciones ahora lee el índice oficial de complementos de AutoJs6, en las mismas direcciones que el centro de complementos de AutoJs6, y cambia a un espejo cuando no se puede acceder a GitHub; el complemento avisa de una versión nueva cuando ya figura en el índice oficial
 
 ##### Para más historial de versiones
 

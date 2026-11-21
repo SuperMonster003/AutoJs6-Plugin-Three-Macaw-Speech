@@ -4,6 +4,12 @@
 
 ******
 
+# v1.6.3
+
+###### 2026/11/21
+
+* `Fix` Issue where, with the appearance following AutoJs6 and a system language or night mode different from AutoJs6, the screens sometimes showed the system language and night mode for a moment (such as a black flash) when a screen of the plugin opened or was returned to, or after the appearance changed in the settings
+
 # v1.6.2
 
 ###### 2026/11/20

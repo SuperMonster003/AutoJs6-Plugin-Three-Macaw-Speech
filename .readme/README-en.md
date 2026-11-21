@@ -418,6 +418,12 @@ Plans, design decisions and progress are tracked as a checklist in ROADMAP.md. U
 
 ******
 
+#### v1.6.3
+
+_2026/11/21_
+
+- `Fix` Issue where, with the appearance following AutoJs6 and a system language or night mode different from AutoJs6, the screens sometimes showed the system language and night mode for a moment (such as a black flash) when a screen of the plugin opened or was returned to, or after the appearance changed in the settings
+
 #### v1.6.2
 
 _2026/11/20_
@@ -431,20 +437,6 @@ _2026/11/17_
 - `Fix` On some systems (HyperOS, for one), starting a dictation or wake word session while AutoJs6 was in the background let the system block the plugin's microphone foreground service without any error. After that the plugin started the service for no session at all, not even for sessions started once AutoJs6 was back in the foreground, so recording could be silenced after AutoJs6 moved to the background or the screen turned off, until the plugin restarted. A blocked session now gets a warning event with the code PERMISSION_DENIED, and the next session starts the foreground service again. The foreground services of model downloads (speech.models.install() of scripts included) and of file recognition on Try it out had the same problem and are fixed too
 - `Improvement` Model downloads now use the same download component as the AutoJs6 Plugin Center: a resumed download checks whether the file on the server has been replaced and starts over if it has, so two versions are never joined; a resumed file that fails its check is downloaded whole once more instead of failing at once; the SHA-256 is computed while downloading, so a finished file is no longer read again in full and large models start installing sooner; busy servers (HTTP 408 / 429) are retried automatically as well
 - `Improvement` After an upgrade from 1.6.0 or earlier, an unfinished model download continues from the part already downloaded, and a model that was downloaded but not yet installed is used as it is instead of being downloaded again
-
-#### v1.6.0
-
-_2026/11/07_
-
-- `Hint` Loading the speech engines in advance from a script (speech.prepare, speech.prepareAsync, speech.release), the keepLoaded option of listen / wake, the background option of wake and managing the resident wake word from a script (speech.resident) need AutoJs6 6.8.1 or later (not released yet). With an earlier AutoJs6, the "Run a script" action of a wake word opens the script like the dictation sheet, or posts "Tap to run the script" where that is not allowed; dictation, wake words, speech synthesis and the other existing uses are not affected
-- `Hint` Exporting and importing the settings together with AutoJs6 (since 1.5.0) still needs AutoJs6 6.8.1 or later
-- `Feature` Scripts can load the speech engines in advance: call speech.prepare() at the start of a script, and the first speech.listen no longer waits for the model to load. In our tests, after the system had closed the plugin, the first dictation started in 0.08 s instead of 1.4 s (OnePlus) and in 0.25 s instead of 4.2 s (Sony G8441), the loading having moved to the prepare at the start of the script. The engines stay loaded until speech.release() is called or the script ends
-- `Feature` speech.listen and speech.wake have a new keepLoaded option: true keeps the engines the session used until speech.release() is called or the script ends; a number from 1 to 1440 keeps them that many minutes after the session ends. A script that dictates again after a while does not reload the model
-- `Feature` The setting "Release idle models" has a new choice "Never": used models stay in memory, so the next recognition starts fastest, at the cost of the plugin holding that memory all the time (each model about its installed size); they are still released when the phone runs low on memory. The choice is also exported and imported with AutoJs6's settings
-- `Feature` Each resident wake word has its own action: open the dictation sheet (the previous behavior, kept by the existing wake words), run an AutoJs6 script (with arguments if needed, also in the background and on the lock screen; the script reads the wake word and the arguments from execArgv), send a broadcast to AutoJs6 (for its tasks started by a broadcast; a setting sends it to other apps too), or only post "Tap to speak". The wake words are now edited one by one in a list, the script can be picked from the files, and the limit goes from 5 to 10 wake words; the wake words and their actions are also exported and imported with AutoJs6's settings
-- `Feature` Scripts can manage the resident wake word: speech.resident.get / set read and write the wake words and their actions, enable / disable switch it, on("hit") receives every hit (whatever the action of the word). When the system does not let it start from the background, enable() answers { started: false, restartNeeded: true }: the switch is kept and takes effect the next time the plugin opens or "Tap to resume the resident wake word" is tapped
-- `Feature` speech.wake gains the background option: a wake session opened with background: true listens in the background together with the resident wake word, pauses and gives up the microphone when a script or another app starts dictation, a foreground wake session starts or the plugin's dictation sheet opens, and resumes in the order the sessions started once that ends, so the new session no longer fails because the microphone is busy; the session gets paused / resumed events (with the reason listen, wake or plugin). These sessions and the resident wake word share one recording; up to 4 background wake sessions run in the whole plugin
-- `Improvement` Checking for updates now reads the official AutoJs6 plugin index, at the same addresses as the AutoJs6 Plugin Center, and switches to a mirror when GitHub cannot be reached; the plugin offers a new version once it is listed in the official index
 
 ##### For more release history, refer to
 
