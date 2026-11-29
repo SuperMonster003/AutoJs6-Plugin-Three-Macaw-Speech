@@ -236,9 +236,12 @@ class StreamingDictation(
  * `partial` (segment level, not word level); [silenceEndMillis] of silence after the last segment turns the utterance
  * into `final` + `endpoint`. The `language`, `emotion` and `event` of a final come from its last segment. A
  * [punctuator] (roadmap D107, none for SenseVoice, which punctuates itself) works on finals as in [StreamingDictation].
+ * The recognizer hears up to [prerollMillis] of the audio before each segment as well (roadmap P13, D232), never audio
+ * it already heard as part of the previous segment; the reported times stay those of the VAD.
  * zh-CN: 离线模型听写 (SenseVoice, 路线图 D17): silero VAD 切出语音段 (每段至多 [MAX_SEGMENT_MILLIS]), 每段一结束即识别, 当前语句以
  * `partial` 报告 (段级而非词级); 最后一段之后静音 [silenceEndMillis] 时语句成为 `final` + `endpoint`. `final` 的 `language`, `emotion` 与
  * `event` 取自其最后一段. [punctuator] (路线图 D107, SenseVoice 自带标点因此没有) 与 [StreamingDictation] 一样只处理 `final`.
+ * 识别器同时收到每段之前至多 [prerollMillis] 的音频 (路线图 P13, D232), 但不会收到已作为上一段识别过的音频; 报告的时间仍是 VAD 的时间.
  */
 class OfflineDictation(
     private val recognizer: SegmentRecognizer,
@@ -248,12 +251,15 @@ class OfflineDictation(
     silenceEndMillis: Long,
     private val punctuation: Boolean,
     private val punctuator: Punctuator? = null,
+    prerollMillis: Long = PREROLL_MILLIS,
     private val onClose: () -> Unit = {},
 ) : Dictation {
 
     private val silenceEnd = AudioInput.samples(silenceEndMillis)
     private val windows = WindowSplitter(vad.windowSize)
     private val parts = ArrayList<Pair<VoiceSegment, RecognizedText>>()
+    private val preroll = AudioInput.samples(prerollMillis).toInt()
+    private val history = AudioHistory(if (preroll > 0) preroll + HISTORY_LOOKBACK_SAMPLES else 0)
 
     override var position = 0L
         private set
@@ -263,6 +269,13 @@ class OfflineDictation(
 
     private var speech = false
     private var segmentIndex = 0
+
+    /** The audio before the speech the VAD is in, kept when it began, and the sample it starts at. zh-CN: VAD 当前所处语音之前的音频 (语音开始时保留) 及其起始采样. */
+    private var before: FloatArray? = null
+    private var beforeStart = 0L
+
+    /** The sample after the last one the recognizer heard. zh-CN: 识别器已听到的最后一个采样之后的位置. */
+    private var heardUntil = 0L
 
     override fun accept(samples: FloatArray) = windows.split(samples, ::window)
 
@@ -276,9 +289,16 @@ class OfflineDictation(
     override fun close() = onClose()
 
     private fun window(window: FloatArray) {
+        history.add(window)
         vad.accept(window)
         position += window.size
         val now = vad.isSpeech()
+        if (now && !speech && preroll > 0) {
+            // The VAD starts its segment a little before this window (two windows and its minimum speech), so the history
+            // reaches back the preroll before that start.
+            before = history.copy()
+            beforeStart = position - (before?.size ?: 0)
+        }
         if (now != speech) {
             speech = now
             if (reportVad) sink.voiceActivity(now)
@@ -292,13 +312,29 @@ class OfflineDictation(
     private fun drain() {
         while (true) {
             val segment = vad.poll() ?: return
-            val result = recognizer.recognize(segment.samples)
+            val result = recognizer.recognize(withPreroll(segment))
+            heardUntil = maxOf(heardUntil, segment.end)
             val text = SpeechText.clean(result.text, punctuation)
             if (text.isEmpty()) continue
             parts += segment to result.copy(text = text)
             lastActivity = position
             sink.partial(SpeechText.join(parts.map { it.second.text }), segmentIndex)
         }
+    }
+
+    /**
+     * [segment]'s samples after up to [preroll] samples of the audio before it: kept when the speech began, never before
+     * the end of the previous segment.
+     * zh-CN: [segment] 的采样, 前面加上它之前至多 [preroll] 个采样的音频: 取自语音开始时保留的音频, 不早于上一段的结尾.
+     */
+    private fun withPreroll(segment: VoiceSegment): FloatArray {
+        val kept = before ?: return segment.samples
+        before = null
+        val from = maxOf(segment.start - preroll, heardUntil, beforeStart)
+        val to = minOf(segment.start, beforeStart + kept.size)
+        if (from >= to) return segment.samples
+        val head = kept.copyOfRange((from - beforeStart).toInt(), (to - beforeStart).toInt())
+        return head + segment.samples
     }
 
     private fun closeUtterance(emitFinal: Boolean) {
@@ -321,5 +357,53 @@ class OfflineDictation(
 
     companion object {
         const val MAX_SEGMENT_MILLIS = 20_000L
+
+        /**
+         * Audio before a VAD segment that the recognizer hears too (roadmap P13, D232). The silero VAD of sherpa-onnx
+         * 1.13.8 starts a segment 26 ms before the first of nine windows in a row over its threshold, so a quiet first
+         * syllable (a weak initial, a speaker away from the microphone) fell outside the segment and SenseVoice lost the
+         * first one or two characters ("返回测试" heard as "回测试"). Measured on the PC with seven recorded Chinese
+         * sentences at a peak of -40 dBFS: 34 leading characters lost without it, 8 with 500 ms, none with 1000 ms (the
+         * value of [StreamingDictation.PREROLL_MILLIS]).
+         * zh-CN: 识别器同时收到的 VAD 语音段之前的音频 (路线图 P13, D232). sherpa-onnx 1.13.8 的 silero VAD 把语音段起点定在连续 9 个超过阈值的
+         * 窗口中第一个窗口之前 26 ms, 因此轻的首音节 (弱声母, 离麦克风较远) 落在段外, SenseVoice 丢掉开头一两个字 ("返回测试" 识别成 "回测试").
+         * 电脑上用 7 段中文真人录音在峰值 -40 dBFS 实测: 不加时开头共丢 34 个字, 加 500 ms 丢 8 个, 加 1000 ms ([StreamingDictation.PREROLL_MILLIS]
+         * 的取值) 不丢.
+         */
+        const val PREROLL_MILLIS = 1000L
+
+        /** History beyond the preroll: the VAD's own lookback (two windows and 0.25 s) with room to spare. zh-CN: 预滚之外的历史: VAD 自身的回溯 (两个窗口加 0.25 秒) 并留有余量. */
+        private val HISTORY_LOOKBACK_SAMPLES = AudioInput.samples(1000).toInt()
+    }
+}
+
+/**
+ * The last [capacity] samples of a stream, in order. zh-CN: 一个音频流最近的 [capacity] 个采样, 按顺序保存.
+ */
+internal class AudioHistory(private val capacity: Int) {
+    private val ring = FloatArray(capacity)
+    private var end = 0
+    private var size = 0
+
+    fun add(samples: FloatArray) {
+        if (capacity == 0) return
+        var offset = maxOf(0, samples.size - capacity)
+        while (offset < samples.size) {
+            val count = minOf(capacity - end, samples.size - offset)
+            System.arraycopy(samples, offset, ring, end, count)
+            end = (end + count) % capacity
+            offset += count
+        }
+        size = minOf(capacity, size + samples.size)
+    }
+
+    /** The kept samples, oldest first. zh-CN: 保存的采样, 最早的在前. */
+    fun copy(): FloatArray {
+        val out = FloatArray(size)
+        val start = (end - size + capacity) % maxOf(1, capacity)
+        val first = minOf(size, capacity - start)
+        System.arraycopy(ring, start, out, 0, first)
+        System.arraycopy(ring, 0, out, first, size - first)
+        return out
     }
 }

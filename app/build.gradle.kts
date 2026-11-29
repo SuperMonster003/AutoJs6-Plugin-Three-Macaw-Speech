@@ -192,6 +192,21 @@ run {
 }
 
 run {
+    // Dictation onset device test recordings (roadmap P13.1): synthesized short Chinese commands, androidTest assets only.
+    val entries = readLock("locks/onset-test-audio.lock")
+    val names = entries.keys.filter { it.endsWith(".path") }.map { it.removeSuffix(".path") }.sorted()
+    check(entries.keys == setOf("format") + names.flatMap { name -> listOf("path", "sha256", "source", "license").map { "$name.$it" } }) {
+        "Unexpected keys in locks/onset-test-audio.lock"
+    }
+    val folder = "app/src/androidTest/assets/onset-audio"
+    val listed = names.map { name -> entries.getValue("$name.path").also { check(it.startsWith("$folder/")) { "onset audio $name must live in $folder" } } }
+    check(rootProject.file(folder).listFiles().orEmpty().filter { it.isFile }.map { "$folder/${it.name}" }.toSet() == listed.toSet()) {
+        "$folder must hold exactly the files of locks/onset-test-audio.lock"
+    }
+    names.forEach { name -> verifiedFile(entries.getValue("$name.path"), entries["$name.sha256"], "onset audio $name") }
+}
+
+run {
     // Analysis device test recordings (roadmap P8.4.5): a LibriSpeech splice, synthesized speech and made sounds, androidTest assets only.
     val entries = readLock("locks/analysis-test-audio.lock")
     val names = entries.keys.filter { it.endsWith(".path") }.map { it.removeSuffix(".path") }.sorted()

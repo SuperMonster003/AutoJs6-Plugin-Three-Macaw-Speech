@@ -423,6 +423,7 @@ Plans, design decisions and progress are tracked as a checklist in ROADMAP.md. U
 _2026/11/21_
 
 - `Fix` Issue where, with the appearance following AutoJs6 and a system language or night mode different from AutoJs6, the screens sometimes showed the system language and night mode for a moment (such as a black flash) when a screen of the plugin opened or was returned to, or after the appearance changed in the settings; after an appearance change is confirmed in the settings, the choice dialog now closes before the screen refreshes instead of staying over the refreshed screen for about two seconds
+- `Fix` With an offline recognition model (SenseVoice, for one), dictation often missed the first one or two words of a sentence spoken quietly or a little away from the phone. Every speech segment is now recognized together with about one second of the sound before it, also when transcribing audio files. A dictation that another app starts (3-Stone AI, for one) now tells that app it is ready only once the microphone actually records
 
 #### v1.6.2
 

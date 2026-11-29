@@ -423,6 +423,7 @@ Les plans, décisions de conception et l'avancement sont suivis sous forme de li
 _2026/11/21_
 
 - `Correctif` Problème où, l'apparence suivant AutoJs6 avec une langue ou un mode nuit du système différents de ceux d'AutoJs6, les écrans s'affichaient parfois un instant dans la langue et le mode nuit du système (par exemple un flash noir) à l'ouverture d'un écran du plugin ou au retour sur celui-ci, ou après un changement d'apparence dans les paramètres; après la confirmation d'un changement d'apparence dans les paramètres, la boîte de dialogue de choix se ferme désormais avant l'actualisation de l'écran au lieu de rester environ deux secondes par-dessus l'écran actualisé
+- `Correctif` Avec un modèle de reconnaissance hors ligne (SenseVoice par exemple), la dictée manquait souvent le premier ou les deux premiers mots d'une phrase prononcée à voix basse ou un peu loin du téléphone. Chaque segment de parole est maintenant reconnu avec environ une seconde du son qui le précède, y compris lors de la transcription de fichiers audio. Une dictée lancée par une autre application (3-Stone AI par exemple) n'annonce désormais qu'elle est prête qu'une fois que le microphone enregistre vraiment
 
 #### v1.6.2
 

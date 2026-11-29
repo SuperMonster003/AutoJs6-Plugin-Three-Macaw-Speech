@@ -9,6 +9,7 @@
 ###### 2026/11/21
 
 * `Corrección` Problema por el que, con la apariencia siguiendo a AutoJs6 y un idioma o modo nocturno del sistema distintos de los de AutoJs6, las pantallas se mostraban a veces un instante con el idioma y el modo nocturno del sistema (por ejemplo, un destello negro) al abrir una pantalla del complemento o volver a ella, o tras cambiar la apariencia en los ajustes; tras confirmar un cambio de apariencia en los ajustes, el cuadro de diálogo de selección ahora se cierra antes de que se actualice la pantalla en lugar de quedarse unos dos segundos sobre la pantalla actualizada
+* `Corrección` Con un modelo de reconocimiento sin conexión (por ejemplo SenseVoice), el dictado perdía a menudo la primera o las dos primeras palabras de una frase dicha en voz baja o un poco lejos del teléfono. Ahora cada segmento de voz se reconoce junto con aproximadamente un segundo del sonido anterior, también al transcribir archivos de audio. Un dictado que inicia otra aplicación (por ejemplo 3-Stone AI) ahora avisa de que está listo solo cuando el micrófono graba de verdad
 
 # v1.6.2
 

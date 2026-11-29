@@ -465,10 +465,13 @@ internal class DictationBinder(
     /**
      * Loads the model, then starts the dictation. A plugin entry without the foreground service (the sheets, the
      * recognition service, the tryout screen) records at once and keeps the audio until the dictation exists, so a word
-     * spoken as the sheet appears is not lost while the model loads; a client's session records after `ready`, as the
-     * protocol describes.
+     * spoken as the sheet appears is not lost while the model loads. A client's microphone session starts recording
+     * once the model is loaded and sends `ready` when the recorder runs (roadmap P13, D233): a client that shows
+     * "listening" on `ready` never asks for speech the microphone cannot hear yet, and a recorder that fails to start
+     * ends the session with `error` before any `ready`, as a model that fails to load does.
      * zh-CN: 加载模型后开始听写. 不持有前台服务的插件入口 (弹层, 识别服务, 试听试说页) 立即录音并保留音频直到听写建立, 因此弹层出现时说出的字不会在模型
-     * 加载期间丢失; 客户端的会话按协议在 `ready` 之后录音.
+     * 加载期间丢失. 客户端的麦克风会话在模型加载完成后开始录音, 录音器运行后才发出 `ready` (路线图 P13, D233): 收到 `ready` 才显示 "正在听" 的客户端
+     * 不会在麦克风还听不到时请用户说话; 录音器启动失败时会话以 `error` 结束且之前没有 `ready`, 与模型加载失败相同.
      */
     fun open(model: InstalledModel, warnings: List<SpeechWarning>) {
         link()
@@ -480,15 +483,21 @@ internal class DictationBinder(
         loadThen({ runtime.acquireRecognition(model, options.language, options.hotwords.isNotEmpty(), options.punctuation) }) {
             val engine = leases.first().engine
             val punctuator = runtime.punctuator(model, leases)
+            var recordingAt: Long? = null
+            if (!external && !recording && !isEnded) {
+                // Frames reach accept() on this thread after this block, when the session is active.
+                startMicrophone()
+                recordingAt = SystemClock.elapsedRealtime()
+            }
             session.start(model.modelId) { sink -> runtime.dictation(engine, options, sink, punctuator) }
             val readyAt = SystemClock.elapsedRealtime()
             warnings.forEach { session.warning(it.code, it.message) }
             if (external || session.isEnded) {
-                logStartup(session.id, readyAt, null)
+                logStartup(session.id, readyAt, recordingAt)
                 return@loadThen
             }
-            if (recording) early.drain { if (!session.isEnded) session.accept(it) } else startMicrophone()
-            logStartup(session.id, readyAt, SystemClock.elapsedRealtime())
+            early.drain { if (!session.isEnded) session.accept(it) }
+            logStartup(session.id, readyAt, recordingAt ?: SystemClock.elapsedRealtime())
         }
     }
 
