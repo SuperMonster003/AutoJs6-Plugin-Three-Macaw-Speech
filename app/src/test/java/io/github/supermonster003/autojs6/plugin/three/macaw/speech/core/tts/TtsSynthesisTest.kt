@@ -60,6 +60,35 @@ class TtsSynthesisTest {
     }
 
     @Test
+    fun `chunks are rewritten for the model and pieces are brought to one loudness`() {
+        val generator = object : TtsGenerator {
+            override val sampleRate = 16000
+            override val speakerCount = 1
+            val texts = ArrayList<String>()
+
+            override fun prepare(text: String) = text.replace("%", " percent")
+
+            override fun generate(text: String, speakerId: Int, speed: Float, onSamples: (FloatArray) -> Boolean) {
+                texts += text
+                // A quiet clause and a loud one, as two models or two clauses of one model give them.
+                for (amplitude in listOf(0.02f, 0.6f)) onSamples(FloatArray(16000) { if (it / 16 % 2 == 0) amplitude else -amplitude })
+            }
+        }
+        val received = ArrayList<FloatArray>()
+        val progress = ArrayList<Int>()
+        val text = "Battery 85%. Done."
+        val outcome = TtsSynthesis.run(generator, text, 0, 1f, { false }, { done, _ -> progress += done }, { received += it; true })
+        assertEquals(listOf("Battery 85 percent.", "Done."), generator.texts)
+        assertEquals("progress stays in positions of the original text", text.length, progress.last())
+        assertEquals(4 * 16000L + 16000 * TtsSynthesis.PAUSE_MILLIS / 1000, outcome.samples)
+        val meter = TtsLoudness(16000)
+        val spoken = received.filter { it.size == 16000 }
+        assertEquals(4, spoken.size)
+        spoken.forEach { assertEquals(TtsLoudness.TARGET_LUFS, meter.loudness(it)!!, 0.1) }
+        assertTrue("the pause stays silent", received.single { it.size != 16000 }.all { it == 0f })
+    }
+
+    @Test
     fun `a cancel stops between chunks and inside a chunk`() {
         var cancelled = false
         val generator = FakeGenerator()

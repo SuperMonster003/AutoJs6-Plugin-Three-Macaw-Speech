@@ -50,7 +50,9 @@ def label(serial):
 
 def install(serial):
     abi = adb(serial, "shell", "getprop", "ro.product.cpu.abi")
-    apk = next((APK_DIR / "debug").glob(f"*-{abi}.apk"), None) or next((APK_DIR / "debug").glob("*-universal.apk"))
+    # The directory keeps the APKs of earlier versions: take the newest one.
+    apks = list((APK_DIR / "debug").glob(f"*-{abi}.apk")) or list((APK_DIR / "debug").glob("*-universal.apk"))
+    apk = max(apks, key=lambda path: path.stat().st_mtime)
     test_apk = APK_DIR / "androidTest" / "debug" / "app-debug-androidTest.apk"
     for path, flags in ((apk, ["-r"]), (test_apk, ["-r", "-t"])):
         out = subprocess.run(["adb", "-s", serial, "install", *flags, str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace")

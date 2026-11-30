@@ -8,7 +8,11 @@
 
 ###### 2026/11/30
 
+* `Note` Les marques de recommandation ont changé: sur les appareils qui ont plusieurs modèles de synthèse et aucun modèle par défaut choisi dans les paramètres, la voix par défaut peut changer (pour Kokoro, par exemple). Le modèle et les voix par défaut se choisissent dans le groupe synthèse des paramètres; un choix déjà fait n'est pas modifié
+* `Fonctionnalité` Ajout du modèle de synthèse tts.matcha.icefall.zh-en (Matcha-TTS, chinois et anglais, 16 kHz), une voix féminine claire et forte, comme voix chinoise par défaut recommandée: si aucun modèle par défaut n'est choisi dans les paramètres, le chinois du moteur de synthèse vocale du système, de speech.speak() et de speech.synthesize() l'utilise dès qu'il est téléchargé. AISHELL-3 et MeloTTS ne sont plus marqués comme recommandés
 * `Correctif` Lorsque l'apparence du plugin diffère de celle du système (par exemple un système clair et le plugin qui suit un AutoJs6 sombre), l'écran de démarrage d'un démarrage à froid s'affichait d'abord dans le mode du système, puis basculait vers l'apparence du plugin. Le plugin indique désormais son apparence au système, si bien que sur Android 12 et versions ultérieures, à partir du deuxième lancement après l'installation, l'écran de démarrage l'utilise d'emblée (sur Android 11 et versions antérieures, l'écran de démarrage suit toujours le système)
+* `Correctif` Dans les phrases en chinois, les pourcentages, les températures et les nombres avec séparateur de milliers étaient mal lus ("85%" lu "85" ou avec le mot anglais percent, "26°C" sans son unité, "2,500" lu comme deux nombres). Ils sont maintenant lus à la manière chinoise
+* `Amélioration` La sortie de tous les modèles de synthèse a maintenant le même niveau sonore (-18 LUFS), avec des crêtes limitées pour éviter l'écrêtage. Les modèles différaient beaucoup: AISHELL-3 et MeloTTS, par exemple, étaient environ 10 dB plus faibles que la nouvelle voix chinoise par défaut et difficiles à entendre au même volume multimédia
 
 # v1.6.3
 

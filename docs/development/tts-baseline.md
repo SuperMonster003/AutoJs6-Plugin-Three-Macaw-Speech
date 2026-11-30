@@ -107,3 +107,52 @@ on the OnePlus), passed on all three:
   works, with the plugin's engine it fails with `INITIALIZATION` (`TTS engine is not installed or enabled`);
   `speech.synthesize` fails with `PLUGIN_UNAVAILABLE` and the localized missing-plugin message, `speech.speak` with the
   `tts` module's `INITIALIZATION` error. Reinstalling restored the plugin with its models.
+
+## The default Chinese voice (roadmap P14, 2026-11-30)
+
+`tts.matcha.icefall.zh-en` (Matcha-TTS, one female voice, 16 kHz, Vocos vocoder) replaces AISHELL-3 speaker 0 as what the
+plugin uses for Chinese when nothing is chosen. Candidates were compared on a PC with the same sherpa-onnx 1.13.8 and
+twelve Chinese sentences read back by SenseVoice; the maintainer chose by ear from twelve of them, all brought to the
+same loudness.
+
+| Voice | Loudness (LUFS) | Characters per second, pauses included | CER |
+| --- | --- | --- | --- |
+| AISHELL-3 speaker 0 (8 kHz, the default before) | -27.9 | 3.2 | 12.1% |
+| AISHELL-3, the 23 clearest of its 174 speakers | - | - | 9.3% to 32% |
+| MeloTTS (44.1 kHz) | -29.2 (short answers -39) | 5.2 | 1.3% |
+| Kokoro v1.1 speaker 3 (24 kHz) | -24.6 | 4.2 | 0.8% |
+| Kokoro v1.0 zf_xiaoxiao (24 kHz) | -20.3 | 4.6 | 0.0% |
+| Matcha zh-baker (22.05 kHz) | -23.1 | 4.4 | 1.7% |
+| Piper xiao_ya / huayan / chaowen (not in the catalog) | -22.2 / -21.5 / -19.5 | 4.2 / 4.8 / 4.2 | 0.8% / 5.0% / 2.1% |
+| `tts.matcha.icefall.zh-en` | -17.9 | 4.5 | 0.8% |
+| Windows voices, for reference (cannot be distributed) | -21.4 to -22.9 | - | 0.0% |
+
+The Matcha and VITS voices draw noise for every generation; a second run of the same twelve sentences measured 0.0% for
+`tts.matcha.icefall.zh-en` and 9.9% for AISHELL-3.
+
+Device runs with the debug build 1.6.4 and the unsigned catalog release 4 as development catalog (the model installed
+from its two sherpa-onnx assets, 132.9 MB in about 2 minutes; nothing was played):
+`SpeechSynthesisDeviceTest#test1EachModelSynthesizesASentence` and `#test5DefaultChineseVoice`. The second reads ten
+sentences back, among them a two-character answer and sentences with quotes, dashes, an ellipsis, `85%`, degrees and
+`2,500`.
+
+| Device | API | Load | RTF of the mixed sentence | RTF of ten sentences | PSS after load | CER of ten sentences |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sony G8441 | 28 | 3.8 s | 0.202 | 0.229 | 274 MiB | 0.008 and 0.033 (two runs) |
+| Redmi 22120RN86C | 33 | 5.3 s | 0.329 | 0.351 to 0.417 | 288 MiB | 0.008 (two runs) |
+
+Loudness and highest peak of the same runs, after `TtsLoudness`:
+
+| Model | G8441 | Redmi 22120RN86C |
+| --- | --- | --- |
+| `tts.matcha.icefall.zh-en` | -18.2 LUFS, -2.9 dBFS | -18.2, -2.8 |
+| `tts.vits.icefall.zh-aishell3` | -18.0, -4.6 | -18.1, -3.4 |
+| `tts.vits.melo.zh-en` | -18.3, -2.5 | -18.3, -3.4 |
+| `tts.vits.piper.en-us-lessac-medium` | -18.0, -1.1 | not installed |
+| `tts.matcha.icefall.zh-baker` | -18.1, -1.0 | not installed |
+| `tts.kokoro.multi-lang.v1_1` | -18.2, -1.0 | not installed |
+
+The ten sentences of the default voice lie between -18.0 and -18.6 LUFS, the two-character answer included. English
+words inside Chinese are less clear than with MeloTTS (mixed sentence CER 0.188 on both devices, mean 0.16 over eight
+runs on the PC, once 0.38): the model draws noise for every generation, so the device test takes the better of two runs.
+8000 characters with AISHELL-3 took 496 s on the Redmi (RTF 0.219), with the loudness applied.

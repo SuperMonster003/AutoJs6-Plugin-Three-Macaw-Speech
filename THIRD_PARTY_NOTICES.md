@@ -64,7 +64,7 @@ URL and SHA-256.
 eSpeak NG and UCD Tools are licensed under the GNU General Public License version 3 or later.
 sherpa-onnx builds them for its text-to-speech front end (`SHERPA_ONNX_ENABLE_TTS`, on in the official
 Android build), so `libsherpa-onnx-jni.so` contains their code on every device, whether or not a voice
-that uses eSpeak NG (piper, kokoro) is installed. Upstream removed eSpeak NG and piper-phonemize in
+that uses eSpeak NG (piper, kokoro, matcha zh-en) is installed. Upstream removed eSpeak NG and piper-phonemize in
 sherpa-onnx 2.0.0 of 2026-10-23 (https://github.com/k2-fsa/sherpa-onnx/issues/3731). The plugin
 evaluated that release and stays on 1.13.8, because most of its voices would lose their speech or skip
 words without them (`docs/development/sherpa-onnx-2-migration.md`). This section applies for as long

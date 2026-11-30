@@ -24,6 +24,9 @@ interface TtsGenerator {
     val sampleRate: Int
     val speakerCount: Int
 
+    /** What the model is given for [text] ([TtsText]). zh-CN: 为 [text] 交给模型的文本 ([TtsText]). */
+    fun prepare(text: String): String = text
+
     fun generate(text: String, speakerId: Int, speed: Float, onSamples: (FloatArray) -> Boolean)
 }
 
@@ -44,13 +47,15 @@ object TtsSpeed {
 /**
  * The synthesis loop shared by `synthesizeToFile` and the system engine (roadmap P4.1): [SentenceSplitter] chunks the
  * text, every speakable chunk goes to the generator, [sink] receives the samples as they come (and answers false to
- * stop), a short pause separates sentences, and [onProgress] reports the characters done after every chunk.
+ * stop), a short pause separates sentences, and [onProgress] reports the characters done after every chunk. A chunk is
+ * rewritten for the model first ([TtsGenerator.prepare]), and every generated piece is brought to one loudness before
+ * [sink] gets it ([TtsLoudness], roadmap P14): the three callers differ only in where the audio goes.
  * [isCancelled] is checked between chunks and inside the generator's callback, so a cancel stops within one sentence.
  * The callback runs inside the native generation: nothing may leave it as an exception, so a failure of [sink] stops the
  * generation and is thrown after it returned.
  * zh-CN: `synthesizeToFile` 与系统引擎共用的合成循环 (路线图 P4.1): [SentenceSplitter] 切分文本, 每个可朗读的段交给生成器, [sink] 随生成接收
- * 采样 (返回 false 即停止), 句间插入短暂停顿, [onProgress] 在每段之后报告已完成的字符数. [isCancelled] 在段之间与生成器回调中检查, 因此取消
- * 在一句之内生效. 回调运行在原生生成过程中, 不能有异常从中抛出, 因此 [sink] 的失败会停止生成, 并在生成返回后抛出.
+ * 采样 (返回 false 即停止), 句间插入短暂停顿, [onProgress] 在每段之后报告已完成的字符数. 每段先为模型改写 ([TtsGenerator.prepare]), 生成的每一块先调到
+ * 统一的响度再交给 [sink] ([TtsLoudness], 路线图 P14): 三个调用方只在音频去向上不同. [isCancelled] 在段之间与生成器回调中检查, 因此取消在一句之内生效. 回调运行在原生生成过程中, 不能有异常从中抛出, 因此 [sink] 的失败会停止生成, 并在生成返回后抛出.
  */
 object TtsSynthesis {
 
@@ -71,6 +76,7 @@ object TtsSynthesis {
     ): Outcome {
         val chunks = SentenceSplitter.split(text, maxChars)
         val pause = FloatArray(generator.sampleRate * PAUSE_MILLIS / 1000)
+        val loudness = TtsLoudness(generator.sampleRate)
         var samples = 0L
         var spoken = 0
         for (chunk in chunks) {
@@ -82,9 +88,9 @@ object TtsSynthesis {
                 }
                 var stopped = false
                 var failure: Throwable? = null
-                generator.generate(chunk.text, speakerId, speed) { piece ->
+                generator.generate(generator.prepare(chunk.text), speakerId, speed) { piece ->
                     val keep = !stopped && try {
-                        !isCancelled() && (piece.isEmpty() || sink(piece))
+                        !isCancelled() && (piece.isEmpty() || sink(loudness.level(piece)))
                     } catch (t: Throwable) {
                         failure = t
                         false
@@ -107,9 +113,11 @@ object TtsSynthesis {
  * engine and Binder syntheses may share it.
  * zh-CN: 已加载的 sherpa-onnx `OfflineTts` ([TtsGenerator]); 系统引擎与 Binder 合成可能共用同一实例, 因此生成在实例上串行进行.
  */
-class TtsEngine(private val tts: OfflineTts, val modelId: String, val speakers: TtsSpeakers) : Closeable, TtsGenerator {
+class TtsEngine(private val tts: OfflineTts, val modelId: String, val speakers: TtsSpeakers, private val textRules: TtsText.Rules = TtsText.Rules()) : Closeable, TtsGenerator {
     override val sampleRate: Int = tts.sampleRate()
     override val speakerCount: Int = speakers.count
+
+    override fun prepare(text: String): String = TtsText.prepare(text, textRules)
 
     override fun generate(text: String, speakerId: Int, speed: Float, onSamples: (FloatArray) -> Boolean) {
         synchronized(this) {
@@ -230,7 +238,7 @@ object TtsEngineCore {
             throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "The sherpa-onnx runtime is unavailable: ${e.message}", RuntimeException(e))
         }
         SherpaEngines.requireNative(tts, model.modelId)
-        return TtsEngine(tts, model.modelId, speakers(model, tts.numSpeakers()))
+        return TtsEngine(tts, model.modelId, speakers(model, tts.numSpeakers()), TtsText.rules(model.modelId, model.languages))
     }
 
     /** Bytes the engine budget counts for [model]: its installed files. zh-CN: 引擎预算为 [model] 计入的字节数: 其安装文件. */

@@ -138,13 +138,22 @@
       "recommended": true
     },
     {
+      "id": "tts.matcha.icefall.zh-en",
+      "kind": "{{ text_model_kind_tts }} ({{ text_model_speakers }}: 1, 16 kHz)",
+      "languages": "zh, en",
+      "size": "149.2 MB",
+      "license": "Apache-2.0, GPL-3.0-or-later (espeak-ng-data)",
+      "commercial": "{{ text_model_commercial_unknown }}",
+      "recommended": true
+    },
+    {
       "id": "tts.vits.melo.zh-en",
       "kind": "{{ text_model_kind_tts }} ({{ text_model_speakers }}: 1, 44.1 kHz)",
       "languages": "zh, en",
       "size": "177.4 MB",
       "license": "MIT",
       "commercial": "{{ text_model_commercial_yes }}",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "tts.vits.icefall.zh-aishell3",
@@ -153,7 +162,7 @@
       "size": "32.8 MB",
       "license": "{{ text_model_license_none }}",
       "commercial": "{{ text_model_commercial_unknown }}",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "tts.kokoro.multi-lang.v1_1",

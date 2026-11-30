@@ -142,8 +142,9 @@
 | `punct.ct-transformer.zh-en.2024-04-12.int8` (推荐) | 标点 | zh, en | 75.5 MB | Apache-2.0 | 可以 |
 | `punct.cnn-bilstm.en.2024-08-06.int8` (推荐) | 标点 | en | 7.6 MB | Apache-2.0 | 可以 |
 | `kws.zipformer.zh-en.2025-12-20` (推荐) | 唤醒词 | zh, en | 8.8 MB | Apache-2.0 | 可以 |
-| `tts.vits.melo.zh-en` (推荐) | 合成 (说话人: 1, 44.1 kHz) | zh, en | 177.4 MB | MIT | 可以 |
-| `tts.vits.icefall.zh-aishell3` (推荐) | 合成 (说话人: 174, 8 kHz) | zh | 32.8 MB | 未声明 | 未知 |
+| `tts.matcha.icefall.zh-en` (推荐) | 合成 (说话人: 1, 16 kHz) | zh, en | 149.2 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 未知 |
+| `tts.vits.melo.zh-en` | 合成 (说话人: 1, 44.1 kHz) | zh, en | 177.4 MB | MIT | 可以 |
+| `tts.vits.icefall.zh-aishell3` | 合成 (说话人: 174, 8 kHz) | zh | 32.8 MB | 未声明 | 未知 |
 | `tts.kokoro.multi-lang.v1_1` | 合成 (说话人: 103, 24 kHz) | zh, en | 405.7 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 可以 |
 | `tts.matcha.icefall.zh-baker` | 合成 (说话人: 1, 22.05 kHz) | zh | 81.0 MB | 未声明, MIT (声码器) | 仅限非商业用途 |
 | `tts.vits.piper.en-us-lessac-medium` | 合成 (说话人: 1, 22.05 kHz) | en | 81.1 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | 仅限非商业用途 |
@@ -161,7 +162,7 @@
 | `langid.whisper.base.int8` | 语种识别 | 99 种语言 | 159.8 MB | MIT | 未知 |
 | `tagger.ced.mini.int8` (推荐) | 音频标签 | 不限 | 10.5 MB | CC-BY-4.0, CC-BY-SA-4.0 (AudioSet labels) | 可以 |
 
-仅限非商业用途或许可未知的模型在下载前会提示许可, 脚本下载时需要显式传入 `acceptLicense: true`. 中文流式 2025 模型的权重未声明许可, 训练数据含仅限非商业用途的语料, 因此只从 sherpa-onnx 的上游地址下载, 不经共享资源仓库镜像. Kokoro 与各个 Piper 合成模型附带 eSpeak NG 的发音数据 (espeak-ng-data, GPL-3.0-or-later). 韩语流式模型的训练数据 (KsponSpeech) 只向韩国国民开放申请, 在韩国境外使用需要另签协议, 因此按仅限非商业用途标注, 也不经共享资源仓库镜像, 只从上游地址下载 (下载约 418 MB, 安装后 141 MB). 法语, 西班牙语, 德语与俄语四个 Piper 声音都由英文 lessac 声音微调而来, 与它一样仅限非商业用途. 八语流式模型 (PengChengStarling) 的权重为 Apache-2.0, 但发布者没有列出训练数据, 因此商业用途标为未知. 阿拉伯语 dii 与 miro 声音都由 CC BY-NC-ND 4.0 的合成语音训练, dii 本身为 CC BY-NC-SA 4.0, miro 为 CC BY-NC-ND 4.0; miro 不允许改编, 因此只从上游地址下载, 不经共享资源仓库镜像. 韩语 KSS 声音的权重为 CC0, 但训练数据 (KSS) 为 CC BY-NC-SA 4.0, 因此按仅限非商业用途标注. 说话人分割模型 (pyannote segmentation 3.0) 的权重为 MIT, 但训练数据中的 MSDWild 仅限研究用途, 因此按仅限非商业用途标注. 两个 Whisper 语种识别模型的权重为 MIT, 但 OpenAI 没有公开训练数据, 因此商业用途标为未知. CED-mini 音频标签模型的权重为 CC BY 4.0, 随附的 AudioSet 类别表为 CC BY-SA 4.0.
+仅限非商业用途或许可未知的模型在下载前会提示许可, 脚本下载时需要显式传入 `acceptLicense: true`. 中文流式 2025 模型的权重未声明许可, 训练数据含仅限非商业用途的语料, 因此只从 sherpa-onnx 的上游地址下载, 不经共享资源仓库镜像. Kokoro 与各个 Piper 合成模型附带 eSpeak NG 的发音数据 (espeak-ng-data, GPL-3.0-or-later). 韩语流式模型的训练数据 (KsponSpeech) 只向韩国国民开放申请, 在韩国境外使用需要另签协议, 因此按仅限非商业用途标注, 也不经共享资源仓库镜像, 只从上游地址下载 (下载约 418 MB, 安装后 141 MB). 法语, 西班牙语, 德语与俄语四个 Piper 声音都由英文 lessac 声音微调而来, 与它一样仅限非商业用途. 八语流式模型 (PengChengStarling) 的权重为 Apache-2.0, 但发布者没有列出训练数据, 因此商业用途标为未知. 阿拉伯语 dii 与 miro 声音都由 CC BY-NC-ND 4.0 的合成语音训练, dii 本身为 CC BY-NC-SA 4.0, miro 为 CC BY-NC-ND 4.0; miro 不允许改编, 因此只从上游地址下载, 不经共享资源仓库镜像. 韩语 KSS 声音的权重为 CC0, 但训练数据 (KSS) 为 CC BY-NC-SA 4.0, 因此按仅限非商业用途标注. 说话人分割模型 (pyannote segmentation 3.0) 的权重为 MIT, 但训练数据中的 MSDWild 仅限研究用途, 因此按仅限非商业用途标注. 两个 Whisper 语种识别模型的权重为 MIT, 但 OpenAI 没有公开训练数据, 因此商业用途标为未知. CED-mini 音频标签模型的权重为 CC BY 4.0, 随附的 AudioSet 类别表为 CC BY-SA 4.0. 默认中文音色 `tts.matcha.icefall.zh-en` 的权重为 Apache-2.0, 但发布者没有公开训练数据, 因此商业用途标为未知; 它同样附带 eSpeak NG 的发音数据.
 
 首页的导入本地模型可以从 tar, tar.bz2 或 zip 归档或文件夹导入模型: 与目录模型一致的文件按该模型登记, 其他文件在填写种类, 模型类型, 名称与语言后作为自定义模型导入. 导入通过系统文件选择器完成, 不需要存储权限.
 
@@ -171,7 +172,7 @@
 
 ******
 
-1. 在插件首页的合成组中下载至少一个合成模型. 想先试一试时, 体积最小的 `tts.vits.icefall.zh-aishell3` (中文, 174 个说话人) 与中英混读的 `tts.vits.melo.zh-en` 都是推荐模型.
+1. 在插件首页的合成组中下载至少一个合成模型. 推荐 `tts.matcha.icefall.zh-en` (中英文, 一个清晰响亮的女声, 安装后约 149 MB): 未在设置中指定默认模型时, 下载后它就是默认中文音色. 空间紧张时可用体积最小的 `tts.vits.icefall.zh-aishell3` (中文, 174 个说话人, 8 kHz, 清晰度较差).
 2. 打开系统的文字转语音设置, 把首选引擎设为 3-Macaw Speech. 插件首页状态卡中的系统文字转语音引擎一行可以直接打开该页面; 手动查找时, 它通常位于 设置 > 无障碍 > 文字转语音输出, 或 设置 > 系统 > 语言和输入法 > 文字转语音输出 (各厂商的名称略有不同).
 3. 点按引擎旁的设置按钮会打开 3-Macaw Speech 的设置页, 在合成组中为各语言选择默认语音并选择说话人. 语速由系统设置或请求朗读的应用决定, 音调不受支持.
 4. 回到系统设置点按试听, 即可用该语言的默认语音朗读示例文本.
@@ -241,7 +242,7 @@ speech.resident.enable();
 - AutoJs6: 脚本中的 `speech` 模块需要 6.8.0 (内部版本号 5456) 或更高版本; 插件界面, 系统 TTS 引擎, 系统语音输入, 语音识别服务与数字助理不依赖 AutoJs6. 识别非 WAV 音频文件 (MP3, M4A 等) 与插件工具需要 AutoJs6 6.8.0 正式版或更高版本, 更早的 AutoJs6 中脚本只能识别 WAV. 脚本的 `speech.speaker`, `speech.diarize`, `speech.detectLanguage` 与 `speech.tag` 同样需要 AutoJs6 6.8.0 正式版或更高版本; 插件内的 "说话人" 页, "只听主人" 与试听试说页的文件分析不依赖 AutoJs6. 脚本的 `speech.prepare`, `prepareAsync`, `release`, `keepLoaded` 选项, `speech.wake` 的 `background` 选项与 `speech.resident` 需要 AutoJs6 6.8.1 或更高版本 (尚未发布); 设置中的唤醒词动作与 "不释放" 不依赖 AutoJs6 ("运行脚本" 动作在更早的 AutoJs6 上像听写弹层一样打开脚本, 不允许时发通知).
 - 后台收音: 在 AutoJs6 处于前台时开始的听写或唤醒会话, AutoJs6 退到后台或熄屏后仍会继续收音 (插件以麦克风前台服务与通知保持录音). AutoJs6 已在后台时才打开的会话可能被系统静音, 此时会话收到错误码为 `PERMISSION_DENIED` 的 `warning` 事件但不会结束, AutoJs6 回到前台后恢复; 需要后台收音的脚本请在 AutoJs6 可见时开启会话.
 - 实测设备: Sony G8441 (Android 9), Sony XQ-AT72 (Android 12), Sony XQ-DQ72 (Android 13), Redmi 22120RN86C (Android 13), Xiaomi Pad 23046RP50C (Android 15), OnePlus OPD2413 (ColorOS, Android 15), 以及 API 24, 35 与 37 (16 KB 页) 模拟器.
-- 性能: 在低端的 Sony G8441 上, 流式模型加载约 1.7 秒, SenseVoice 约 2.8 秒, 听写处理速度约为实时的 3 倍; MeloTTS 与 Kokoro 在这类设备上合成慢于实时, AISHELL-3 最快. Sony XQ-DQ72 等较新设备加载约 0.5 到 1.2 秒, 合成快于实时.
+- 性能: 在低端的 Sony G8441 上, 流式模型加载约 1.7 秒, SenseVoice 约 2.8 秒, 听写处理速度约为实时的 3 倍; MeloTTS 与 Kokoro 在这类设备上合成慢于实时, AISHELL-3 最快; 默认中文音色 `tts.matcha.icefall.zh-en` 加载约 3.8 秒, 合成用时约为音频时长的五分之一. Sony XQ-DQ72 等较新设备加载约 0.5 到 1.2 秒, 合成快于实时.
 - 内存: 一个识别模型加载后约占 210 到 300 MB 原生内存. 插件按设备内存的四分之一 (384 MB 到 1.5 GB) 管理已加载的模型, 空闲 5 分钟后释放 (可在设置中调整为 1 到 30 分钟, 或选 "不释放").
 - 数字助理: 需要系统允许选择第三方数字助理应用. 唤起方式依系统而定: 长按 Home 键 (三键导航), 从屏幕底部角落斜向上滑, 或在系统设置中把长按电源键设为唤起数字助理. 实测的 ColorOS 与 HyperOS 平板 (Android 15) 把电源键与手势留给自家助理, 可以改用触发式入口.
 - 触发式入口: 实测 Sony G8441 (Android 9), XQ-AT72 (Android 12), XQ-DQ72 (Android 13), OnePlus OPD2413 (ColorOS, Android 15), Xiaomi Pad 23046RP50C (HyperOS, Android 15), 以及 API 33 与 35 模拟器. ColorOS 与 HyperOS 在锁屏上点磁贴会先要求解锁, 解锁后打开弹层; 部分桌面接受添加小部件的请求却不显示确认, 此时按设置中的步骤手动添加. 熄屏时手机不把按键交给无障碍服务, 按键触发只在亮屏时可用. 蓝牙耳机语音键: Sony WF-1000XM4 配合 XQ-DQ72 (Android 13) 实测每次长按都打开弹层, 并用耳机麦克风收音; 其他应用 (例如 Google 应用) 也应答时系统先显示选择器. 实测 HyperOS 平板 (Xiaomi Pad 23046RP50C, Android 15) 的选择器在选中 3-Macaw Speech 后没有反应.
@@ -397,7 +398,7 @@ native libraries: libsherpa-onnx-jni.so, libonnxruntime.so (sherpa-onnx 1.13.8; 
 - [Vosk](https://huggingface.co/alphacep/vosk-model-small-streaming-ru) (Alpha Cephei): 俄语小型流式识别模型 (Apache-2.0).
 - [SenseVoice](https://github.com/FunAudioLLM/SenseVoice) (FunAudioLLM / 阿里巴巴, FunASR 模型许可 1.1): 多语种离线识别模型.
 - 标点模型: [FunASR](https://github.com/modelscope/FunASR) (阿里巴巴达摩院) 的 CT-Transformer 中英文标点模型, 以及 [Edge-Punct-Casing](https://github.com/frankyoujian/Edge-Punct-Casing) (frankyoujian) 的英文标点与大小写模型 (均为 Apache-2.0).
-- [MeloTTS](https://github.com/myshell-ai/MeloTTS) (MyShell.ai, MIT), [Kokoro v1.1](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (hexgrad, Apache-2.0, 中文录音由 LongMaoData 授权) 与 [Piper](https://github.com/rhasspy/piper) (Michael Hansen / rhasspy, MIT) 合成模型, [HiFi-GAN](https://github.com/jik876/hifi-gan) 声码器 (MIT). 法语 siwis, 西班牙语 davefx, 德语 thorsten 与俄语 denis 声音来自 [piper-voices](https://huggingface.co/rhasspy/piper-voices) (MIT), 均由英文 lessac 声音微调.
+- [MeloTTS](https://github.com/myshell-ai/MeloTTS) (MyShell.ai, MIT), [Kokoro v1.1](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (hexgrad, Apache-2.0, 中文录音由 LongMaoData 授权) 与 [Piper](https://github.com/rhasspy/piper) (Michael Hansen / rhasspy, MIT) 合成模型, [HiFi-GAN](https://github.com/jik876/hifi-gan) 声码器 (MIT). 法语 siwis, 西班牙语 davefx, 德语 thorsten 与俄语 denis 声音来自 [piper-voices](https://huggingface.co/rhasspy/piper-voices) (MIT), 均由英文 lessac 声音微调. 默认中文音色 [Matcha-TTS zh-en](https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010) 及其 Vocos 声码器来自 dengcunqin (Apache-2.0).
 - 训练数据: [LibriSpeech](https://www.openslr.org/12/) (CC BY 4.0), [AISHELL-3](https://www.openslr.org/93/) (Apache-2.0), [标贝中文标准女声音库](https://www.data-baker.com/open_source.html) (仅限非商业用途), Lessac Technologies 的 Blizzard 2013 数据 (仅限研究) 与 [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) (公有领域). 1.2.0 新增的法语, 韩语与 Piper 模型另用到 [Common Voice](https://commonvoice.mozilla.org/) 12 法语 (CC0), [KsponSpeech](https://aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&aihubDataSe=realm&dataSetSn=123) (AI Hub, 只向韩国国民开放申请), [SIWIS 法语语音合成库](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0, SIWIS database, University of Edinburgh and partners), [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) (CC0) 与 [NabuCasa voice-datasets](https://github.com/NabuCasa/voice-datasets) 的 davefx 和 denis 录音 (CC0).
 - 1.3.0 新增的模型: [NVIDIA NeMo](https://huggingface.co/nvidia/stt_es_fastconformer_hybrid_large_pc) 的西班牙语 FastConformer (CC-BY-4.0; 训练数据为 Common Voice 12 (CC0), Multilingual LibriSpeech (CC BY 4.0), VoxPopuli (CC0) 与 Fisher Spanish (LDC)), 八语流式模型 [PengChengStarling](https://github.com/yangb05/PengChengStarling) (Apache-2.0), [Kokoro v1.0](https://huggingface.co/hexgrad/Kokoro-82M) (hexgrad, Apache-2.0), OpenVoiceOS 的阿拉伯语 [dii](https://huggingface.co/OpenVoiceOS/phoonnx_ar-SA_dii_espeak) 与 [miro](https://huggingface.co/OpenVoiceOS/phoonnx_ar-SA_miro_espeak_V2) 声音 (以 [phoonnx](https://github.com/TigreGotico/phoonnx) 用 TigreGotico 的合成语音数据训练), 以及 Mycroft [Mimic 3](https://github.com/MycroftAI/mimic3-voices) 的韩语 KSS 声音 (CC0; 训练数据为 [KSS 数据集](https://www.kaggle.com/datasets/bryanpark/korean-single-speaker-speech-dataset), CC BY-NC-SA 4.0).
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) 推理引擎, [silero VAD](https://github.com/snakers4/silero-vad) (MIT) 语音活动检测模型, [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0-or-later) 与 [piper-phonemize](https://github.com/rhasspy/piper-phonemize) (MIT) 音素转换, [pinyin-data](https://github.com/mozillazg/pinyin-data) (mozillazg, MIT) 中文唤醒词读音表.
@@ -422,7 +423,11 @@ native libraries: libsherpa-onnx-jni.so, libonnxruntime.so (sherpa-onnx 1.13.8; 
 
 _2026/11/30_
 
+- `提示` 推荐标记有变化: 没有在设置中指定默认合成模型, 又装有多个合成模型的设备, 默认音色可能改变 (例如变为 Kokoro). 可在设置的合成组指定默认模型与语音, 已指定的不受影响
+- `新增` 新增合成模型 tts.matcha.icefall.zh-en (Matcha-TTS, 中英文, 16 kHz), 一个清晰响亮的女声, 作为推荐的默认中文音色: 没有在设置中指定默认模型时, 下载后系统文字转语音引擎, speech.speak() 与 speech.synthesize() 的中文都使用它. AISHELL-3 与 MeloTTS 不再标注推荐
 - `修复` 插件外观与系统深浅色不同时 (例如系统是浅色, 插件跟随 AutoJs6 用深色), 冷启动的启动画面先按系统的深浅色显示, 打开后再跳成插件的外观. 现在插件会把外观告诉系统, 在 Android 12 及以上从安装后的第二次启动起, 启动画面直接使用插件的外观 (Android 11 及以下的启动画面仍按系统深浅色)
+- `修复` 中文句子里的百分数, 温度与带千分位逗号的数字读错 (例如 "85%" 读成 "85" 或夹杂英文 percent, "26°C" 漏读单位, "2,500" 读成两个数). 现在按中文习惯读作 "百分之八十五", "二十六摄氏度", "二千五百"
+- `优化` 所有合成模型的输出统一到相同的响度 (-18 LUFS), 并限制峰值, 不会削波. 此前各模型的音量相差很大, 例如 AISHELL-3 与 MeloTTS 比新的默认中文音色轻约 10 dB, 在同样的媒体音量下很难听清
 
 #### v1.6.3
 

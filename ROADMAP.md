@@ -257,6 +257,10 @@ D13-D32 据第 1 节派生, 进入对应阶段前可推翻 (推翻点见各条),
 | D232 | (派生, P13 子会话 3-macaw-offline-onset) 离线听写的前置缓冲 | `OfflineDictation` 把每段语音连同它之前至多 1000 ms 的音频一起交给识别器 (不早于上一段的结尾与 2 s 历史的起点); 报告的时间, `vad` 事件与段数仍按 VAD. 取值依据 (P13.1 / P13.2): 电脑复刻 7 段真人录音, 峰值 -40 dBFS 时 300 ms 仍删 14 字, 500 ms 删 8 字, 1000 ms 为 0; -36 dBFS 300 ms 起为 0; 与流式管线的 1000 ms 一致 (`asr-baseline.md`). 代价: 每段多识别至多 1 s 音频 (SenseVoice 非自回归, 两台测试机上中文录音的 RTF 约 0.05, 估计每段多 50 - 60 ms; 实测 "说完到 final" 增加不到 10 ms, 见 P13.4) | P13.2 (已实施); 推翻点: 发布前的手测里一句话开头多出字 (环境噪声, 上一句的尾音) 时缩短 |
 | D233 | (派生, P13 子会话 3-macaw-offline-onset) 客户端听写会话的 `ready` 时机 (D30 的细化) | 客户端的麦克风听写会话 (跨进程客户端的 `openSession` 与脚本 `speech.listen`, 不含 `external`) 在模型加载完成且录音器已启动之后才发 `ready`, 客户端可据此显示 "正在听"; 录音器启动失败时 `error` + `end`, 之前没有 `ready`. 一打开就录音的弹层, 识别服务与试听页, `external` 会话, 唤醒会话不变 | P13.3 (已实施, 待维护者确认, 见 Q176) |
 | D234 | (派生, P13.6 子会话 3-macaw-release-163) 发布提交带上只改测试的修正 | 首次推送 `8806a26` 的 CI (Build integrity 46286770745) 在 API 24 / API 35 / API 35 16 KB 三个作业失败, 都在 `ReleaseHistoryPageTest`. API 24 是必然失败: 1.6.3 展开的说明占满 CI 模拟器 (Nexus 5) 的屏幕, `LazyColumn` 里第二个版本没有组合, 断言第二个版本计数胶囊的 `releasesExpandAndCollapse` 不再成立 (本地 Nexus 5 尺寸的 API 24 模拟器 2 / 2 复现). API 35 两个作业是首个用例拿不到窗口焦点 (其他插件的同一测试 2026-11-21 已加固, 本插件漏了); 16 KB 作业另有一次 SIGSEGV 在 ART JIT 代码里, 判为镜像问题 (同指纹 AE3A.240806.043/12960925 的本地镜像上 system_server, GMS, 输入法, 短信也在随机崩溃). 只改测试, 照 3-Paper PDF `cdbe328` (滚到某个版本再查它的标签) 与 `e41642e` (失焦时关闭系统对话框并把页面带回前台, 只做一次), 提交 `70466ec` (build 204); 修正后本地 API 24 3 / 3, API 35 16 KB 2 / 2, 展开通知栏抢焦点时恢复路径生效. 发布提交因此由 `8806a26` 改为 `70466ec`: tag 的 CI 也跑这些作业, 指向 `8806a26` 时 API 24 必然失败. `70466ec` 的 master 与 tag 两次 CI 都一次全过 |
+| D235 | 默认中文音色改为 `tts.matcha.icefall.zh-en` (维护者 2026-11-30 在子会话 3-macaw-default-voice 选) | 起因: 3-Stone AI 语音手测与 2026-11-30 下午的试听 (3-stone 看板), 维护者认为默认中文声音 (AISHELL-3 的 0 号说话人) 几乎听不清且偏小声. 候选 12 个, 同一响度下在电脑上试听 (系统自带语音只作参考, 不能分发), 维护者只选中 Matcha-TTS zh-en (dengcunqin `matcha_tts_zh_en_20251010`, sherpa-onnx `matcha-icefall-zh-en` + `vocos-16khz-univ.onnx`, 中英文单女声, 16 kHz), 其他女声 "无", 不要男声作默认. 量得: 响度 -17.9 LUFS (原默认 -27.9 - -28.4, MeloTTS -29.2), 12 句字错率 0.0% / 0.8% 两次 (原默认 9.9% / 12.1%; AISHELL-3 较好的 23 个说话人 9.3% - 32%, 换说话人不能变清晰). 默认音色仍由 "默认模型 -> 其默认说话人" 决定, 规则不变, 只靠目录推荐标记生效 (D236): 用户没有显式选默认模型时, 装上新模型即成默认. 影响 `speech.synthesize` / `speech.speak` 不带 `model`, 系统 TTS 引擎未指定语音的中文请求 (3-Stone AI 与 3-Stove Agent 的朗读, 宿主 `tts`, 其他应用), MCP 工具 `speech_synthesize`. 不变: 用户显式选定的默认模型, `preferredVoices` (按语言选定的语音), 请求里写明的模型 / 语音. 数字与过程见 `docs/development/tts-baseline.md` |
+| D236 | 新模型进目录第 4 版, 推荐标记只给它 (维护者 2026-11-30 选推荐项) | 新模型的训练数据没有公开, 按 D124 的门不能收录, 维护者作为例外收下 (同 PengChengStarling): `commercialUse` 为 unknown, `noticeKey` 用 `speech_model_license_unknown_data`; 权重 Apache-2.0, 附带的 espeak-ng-data GPL-3.0-or-later. `recommended` 只给它, AISHELL-3 (8 kHz, 听不清) 与 MeloTTS (偏小声, 漏读阿拉伯数字) 取消. 副作用 (已知悉): 没有显式选默认, 又装有多个合成模型的设备, 在装新模型之前默认会变为目录顺序第一个 (例如 Kokoro); 写入 changelog 的 hint. Shared-Assets 第 4 版候选由本会话准备 (`2329569`, 未签名), 签名, 发布 `speech-models-v4` 与更新插件内置目录放到 1.6.4 的发布卡. 旧版插件 (<= 1.6.3) 没有 D238 的清理, 用新模型会把引号等读成多余音, 所以目录第 4 版与 1.6.4 同时或在其后发布 |
+| D237 | 全部合成输出响度归一 (维护者 2026-11-30 选推荐项) | `TtsLoudness`: 模型交回的每一块 (分句或句) 按 BS.1770 测响度 (K 加权系数按模型采样率推导, 400 ms 块 / 100 ms 步进, 绝对门限 -70, 相对门限低 10; 不足 400 ms 的以自身长度作一块), 一个增益调高或调低到 -18 LUFS, 不超过 24 dB, 也不超过使限幅器衰减 6 dB 的值; 前瞻限幅器 (前后各 5 ms) 把峰值压到 -1 dBFS, 不削波; 低于 -60 LUFS 的块 (句末停顿) 与句间静音不动. 放在 `TtsSynthesis.run`, 三个调用方 (`synthesizeToFile`, `speech_synthesize`, 系统引擎) 都生效; 逐块处理, 不推迟首音. 不设开关. 目标 -18 LUFS 取新默认音色的原有响度, 比 Windows 自带语音 (-21.4 - -22.9) 高约 4 dB |
+| D238 | 合成前的文字清理 (维护者 2026-11-30 选推荐项) | `TtsText`, 只改交给模型的文本, 进度仍按原文位置: (1) 会说中文的模型, 含汉字的段: `85%` -> 百分之85, `26°C` / 摄氏度符号 -> 26摄氏度 (负号读零下), 两者的范围与 `10~20` 用 "到", `2,500` 去逗号, 度数符号 -> 度; 数字由模型的 number FST 读. (2) 只对 `tts.matcha.icefall.zh-en` (`TtsText.SPOKEN_MARKS`): 引号, ASCII 括号, 破折号, 省略号, 箭头会读成多余音, `*` `#` `~` `/` 等会读成英文词; 无读音的去掉 (西文之间留空格), 破折号与箭头改逗号, 省略号改逗号或句号; `&` `@` `+` `=` `$` 按名称读, 保留. 时间 (12:30), 日期 (2026-11-30) 的读法不在范围内. 不改 Kokoro 等其他模型的符号读法 (它们也会读 `*` 与箭头, 见 P14 末的后续项) |
 
 ---
 
@@ -459,6 +463,7 @@ tools/speech-model-distribution/{prepare_sources.py, build_catalog.py, verify_ca
 | P11 | 1.6.0 | 宿主 feedback-680 的 F9 / F10, 维护者 2026-11-05 经调度会话三轮选择题选定 (D183 - D195, Q142 - Q152): P11.1 诊断 + 契约 v3 + 宿主脚本 API, P11.2 引擎预热与保留 (F9), P11.3 常驻唤醒逐词动作与 speech.resident (F10), P11.4 会话仲裁与四仓库文档, P11.5 发布; 全部在 tag v1.5.0 之后开工 | 已发布 (2026-11-07, tag `v1.6.0` = `1b214ec`, versionCode 191, 索引 `b17a2a7`; P11.1 - P11.4 由子会话 macaw-p11-1 - macaw-p11-4 完成, P11.5 由子会话 macaw-p11-5 完成; 宿主 `1b95cc0201` / `7312ff6691` / `8202e1dea6` / `bae4613e28` / `87daced8ae` / `0e934abfb7` 与文档四仓库提交只本地) |
 | P12 | 1.6.1 | 修复版: P12.1 被系统丢弃的前台服务启动按拒绝处理 (`09d5108`); P12.2 模型下载改用宿主共用下载库 (宿主 plugin-center 路线图 P13.2, 其 D22 / D26 / D27 / T31 / T32 / Q51 A); P12.3 发布 | 已完成 (2026-11-17, 子会话 pc2-p13-macaw; v1.6.1 = `bbeda79`, versionCode 196) |
 | P13 | 1.6.3 | 修复版: P13.1 - P13.4 离线听写开头吞字 (前置缓冲 D232, 客户端会话的 `ready` 在开麦之后 D233), 来自 3-Stone AI 语音一版手测 (3-stone Q93); P13.5 changelog; P13.6 发布 (另出卡); 另含别的会话的外观修正 `510bd1d`, `fccc837` | 已完成 (2026-11-30, 子会话 3-macaw-offline-onset 与 3-macaw-release-163; v1.6.3 = `70466ec`, versionCode 204) |
+| P14 | 1.6.4 | 默认中文音色改选与响度归一 (D235 - D238), 来自 3-Stone AI 语音手测 (维护者: 声音几乎听不清且偏小声); P14.1 选音色, P14.2 目录第 4 版候选, P14.3 响度归一, P14.4 文字清理, P14.5 真机验证与文案, P14.6 发布 (另出卡); 另含别的会话的外观修正 `c27b774` | 进行中 (P14.1 - P14.5 于 2026-11-30 完成, 子会话 3-macaw-default-voice; 剩 P14.6) |
 
 依赖顺序:
 
@@ -1069,6 +1074,25 @@ P9.6 已定 no-go (D179): 不等迁移, sherpa-onnx 仍为 1.13.8.
 
 ---
 
+## P14: 1.6.4
+
+范围: 默认中文音色改选与响度. 3-Stone AI 语音手测中维护者认为 3-Macaw Speech 的默认中文声音 (`tts.vits.icefall.zh-aishell3` 的 0 号说话人) 几乎听不清且偏小声, 2026-11-30 16:0x 选择在本仓库改默认音色 (由 [3-stone-voice-2a](#local_74cc0e67-6fea-4818-aee2-4970dff4c894) 启动子会话 3-macaw-default-voice). 试听, 测量与拍板的全过程: `D:/idea-projects/.claude/boards/notes/3-stone/macaw-default-voice-notes.md` (试听页在同目录 `macaw-voice-audition/`). 1.6.4 另含别的会话的外观修正 `c27b774` (3-stone Q90).
+
+- [x] (插件) P14.1 选定音色 (D235): 先确认默认音色的取法 (`ModelManager.effectiveDefaults` -> `TtsSpeakerHints.defaultSpeaker`), 再以同一套 sherpa-onnx 1.13.8 在电脑上测目录内的中文声音 (AISHELL-3 的 174 个说话人, MeloTTS, Matcha zh-baker, Kokoro v1.0 / v1.1) 与目录外 5 个小模型的响度, 语速, 基频与字错率 (SenseVoice 反测), 筛 12 个请维护者试听. 选中 Matcha zh-en.
+- [x] (资产) P14.2 目录第 4 版候选 (D236): Shared-Assets `2329569` (只本地): `sources/tts.matcha.icefall.zh-en/1` (归档 149522944 字节, SHA-256 `0462b7e982a087e930c5430ed6b8a83b2b243f59d2d9b683503e24b88f1a6b2d`, 363 个文件 149227292 字节, 两次重打包一致), `license-audit-v4.json`, `history/v3`, `pending/v4` (schema 3 共 31 个模型, schema 2 共 26 个, 未签名), AISHELL-3 与 MeloTTS 的 `recommended` 取消, README 的签名与发布步骤. `verify_catalog.py` 两份通过, `check_docs.py` OK, 70 个测试通过.
+- [x] (插件) P14.3 响度归一 (D237): `core/tts/TtsLoudness.kt`, 接入 `TtsSynthesis.run`. `TtsLoudnessTest` 8 例 (各采样率下满幅 997 Hz 正弦 -3.01 LUFS, 双向到达 -18, 上限, 静音, 限幅不削平), `TtsSynthesisTest` 加 1 例.
+- [x] (插件) P14.4 文字清理 (D238): `core/tts/TtsText.kt`, `TtsGenerator.prepare`. `TtsTextTest` 9 例. 六个中文模型上 14 句的反测: 新模型 "85%" 句字错率 1.00 -> 0.00, 温度 0.44 -> 0.00, 引号 0.33 -> 0.00, `**重点**` 2.00 -> 0.00, 其余模型没有变差.
+- [x] (测试) P14.5 真机验证与文案: 调试包 1.6.4 + 未签名第 4 版开发目录 (`device_catalog_v3.py push`), 全程不出声, 测后两台都装回原包并核对 SHA-256. `SpeechSynthesisDeviceTest` 的 test1 改为核对每个模型的输出响度 (-18 +/- 1 LUFS, 峰值 <= -1 dBFS) 与两次生成中较好一次的字错率, 新增 test5 (未选默认时脚本与系统引擎都用新模型; 10 句反测). Sony G8441 (API 28): test1 六个模型, test2, test4, test5 通过 (六个模型 -18.0 - -18.3 LUFS; 新模型加载 3.8 s, 实时率 0.20 - 0.23, PSS 274 MiB, 10 句字错率 0.008 / 0.033); Redmi 22120RN86C (API 33): 整类通过 (含 8000 字全文 496 s; test0 按设计跳过), test5 通过 (实时率 0.35 - 0.42, 字错率 0.008), `SpeechToolServiceDeviceTest#test3Synthesize` 通过. JVM 606 例与 lintDebug 通过. `device_speech_run.py install` 改为取最新构建的 APK (构建目录残留旧版本时会装错). 文案: changelog v1.6.4 的 hint / feature / fix / improvement 各一条与 README (推荐模型, 性能, 许可, 致谢, 模型表) 10 种语言, `docs/development/tts-engine.md`, `tts-baseline.md`.
+- [ ] (发布) P14.6 1.6.4 发布 (另出卡): 维护者签名目录第 4 版并发布 `speech-models-v4` (步骤在 Shared-Assets `speech-models/README.md` 的 Release 4 一节), 内置目录换成签名后的 `catalog-v3.json` 与签名 (`ModelCatalogConfiguration` 的目录版本 4, `locks/speech-catalog.lock`, `BundledCatalogTest`, README 的目录统计), 写 `docs/development/catalog-v4-release.md`, 之后走 R1 - R5. 目录第 4 版与 1.6.4 同时或在其后发布 (D236).
+
+受影响与不受影响 (只读核对, 不改对方仓库): 3-Stone AI 的朗读用 `TextToSpeech.setLanguage` 后不指定语音, 跟随本插件的默认中文音色 (未显式选默认时装新模型后即变); 3-Stove Agent 的朗读走宿主 `tts`, 同样跟随; 常驻唤醒的应答走系统引擎, 同样跟随. 设置里按语言选定的语音 (`preferredVoices`) 与显式默认模型不变. 响度归一与文字清理对所有合成输出生效, 与默认音色无关.
+
+后续项 (不在本阶段): MeloTTS 漏读阿拉伯数字 (归档没有 `number.fst`, 日志 Ignore OOV, 既有缺陷, 需在 Shared-Assets 出该模型的第 2 版); Kokoro 与 AISHELL-3 等也会把 `*`, 箭头, 部分引号读出来, 可把它们加入 `TtsText.SPOKEN_MARKS` (需要逐个模型反测); 时间与日期的读法.
+
+验收状态: P14.1 - P14.5 完成 (2026-11-30, 子会话 3-macaw-default-voice), Q177 已决 (保持现状), 剩 P14.6 (发布卡). 手机上的观感试听并入 3-Stone AI 语音二版的手测, 本阶段不单列.
+
+---
+
 ## 附录 A. 1.0.0 精选模型目录 (D10, D11)
 
 上游归档体积为 2026-10-16 从 sherpa-onnx GitHub Release 资源实测 (`tar.bz2`, 多数含 fp32 与 int8 两套及测试 wav); 镜像重打包只含所需精度与文件, "安装后" 与 "镜像" 为 P2.2 实测 (2026-10-16, Shared-Assets `c7d1adf`; SenseVoice 与中文流式 2025 两行按同日两项维护者决定由 `89f04a6` 更新). 表中体积单位 MB 均按 1048576 字节计. 目录 ID 已于 P2.2 定稿, 许可结论与证据见 Shared-Assets `speech-models/audits/license-audit-v1.json`.
@@ -1086,6 +1110,8 @@ P9.6 已定 no-go (D179): 不等迁移, sherpa-onnx 仍为 1.13.8.
 | `tts.matcha.icefall.zh-baker` | `matcha-icefall-zh-baker` + `vocoder-models/hifigan_v2.onnx` | tts, matcha | zh | 72.0 MB + 3.6 MB | 77.2 MB (acoustic 72.1 + hifigan_v2 3.6); 镜像 77.2 MB | 权重未声明许可 + MIT (声码器), commercialUse=false (标贝语料仅限非商用) | D11 提示, 22.05 kHz |
 | `kws.zipformer.zh-en.2025-12-20` | `sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20` | kws | zh, en | 31.4 MB | 8.4 MB (chunk-16 int8 encoder / joiner + en.phone 3.2); 镜像 8.4 MB | Apache-2.0, commercialUse=true (训练数据未公开) | 开放词表 |
 | `vad.silero.v5` | `silero_vad_v5.onnx` | vad | 任意 | 2.2 MB | 随 APK | MIT | 不在下载目录, 只在许可审核中登记 |
+
+1.6.4 (P14, D236) 起目录新增 `tts.matcha.icefall.zh-en` (`matcha-icefall-zh-en` + `vocoder-models/vocos-16khz-univ.onnx`, tts / matcha, zh 与 en, 上游 132.9 MB, 安装后 149.2 MB, Apache-2.0 + GPL-3.0-or-later (espeak-ng-data), commercialUse=unknown, 1 说话人, 16 kHz), 它是唯一的推荐合成模型; 上表 AISHELL-3 与 MeloTTS 的推荐标记取消.
 
 ---
 
@@ -1570,6 +1596,7 @@ oneway interface ISpeechResidentObserver { void onHit(in Bundle hit); }         
 | Q174 | (P11.5 子会话 macaw-p11-5, P11.5.2) OnePlus 63751f63 冒烟后无法按 md5 还原原插件: 机上原为 Macaw debug 181 (md5 `7e62172a`), 换装候选包 191 (正式签名, 非 debuggable) 后, user 版系统拒绝 `install -r -d` 降级 (INSTALL_FAILED_VERSION_DOWNGRADE); 宿主已装回 6640 (md5 `2603aa37`, 已核对) | (a) 保留正式 1.6.0 (191), 数据保留, 发布后与正式包核对哈希 (推荐, 已先行); (b) 卸载后装回 debug 181 (丢失该机插件的模型约数百 MB, 设置与声纹, 需重新下载); (c) 装一个 versionCode >= 192 的本仓库 debug 构建 (可再降级, 但与原包不同) | 已定 (a) (2026-11-07 18:1x 维护者在本子会话选, 推荐项, 已先行): OnePlus 保留正式 1.6.0 (191), 宿主 6640 已按 md5 还原 |
 | Q175 | (P11.5 子会话 macaw-p11-5, P11.5.2) G8441 BH900ASK9E 的 release 包冒烟: 该机被 chime-p6 的电量测试占用到约 19:25; 机上为 1.4.0 正式包 (md5 `040b0d64`), 换装 191 后同样不能降级还原; G8441 的后台唤醒与预热已在 P11.4.3 用 debug 构建 (`device_contract_v3_check.py background` 5 / 5, `prepare` 23 / 23) 通过 | (a) 不跑, 附录 F 记为未执行, 发布包冒烟以 XQ-AT72 与 OnePlus 为准 (推荐, 未先行); (b) chime-p6 释放后跑 (从 1.4.0 正式包升级, 也覆盖跨两版升级), 测后保留 191; 发布链可先进行 | 已定 (b) (2026-11-07 18:1x 维护者在本子会话选): 发布链先进行, G8441 在 chime-p6 释放后从 1.4.0 正式包升级到 1.6.0 并跑脚本 API 冒烟, 测后保留 191 |
 | Q176 | (P13 子会话 3-macaw-offline-onset, P13.3) 客户端听写会话的 `ready` 改到开麦之后 (D233; 3-stone 看板登记为 Macaw Q176) | (a) 保持现状 (推荐, 已先行): `ready` 表示模型就绪且已在录音, 3-Stone AI 卡 A 的 "正在准备 -> 正在听" 以它为准; 修复前 OnePlus 上 `ready` 比第一帧早约 52 ms, 改后推迟约这么多; (b) 改回开麦之前 (D30 原样): 客户端没有别的信号判断何时开始录音, 3-Stone AI 显示 "正在听" 会比实际录音早几十毫秒到一两秒 (冷启动时更长). 影响: P13.3, 3-Stone AI 卡 A 的 A4; 改选 (b) 的返工: `SpeechSessionBinders.kt` 约 10 行与 KDoc, changelog v1.6.3 第 2 条 10 种语言删去最后一句并重新生成 | 已定 (a) (2026-11-29 18:03 维护者选: 保持现状, 已实施) |
+| Q177 | (P14 子会话 3-macaw-default-voice) 英文请求的默认音色: 新默认模型是中英双语, `TtsVoiceTable.defaultVoice` 先看默认模型, 所以没有指定语音的英文请求也会用它 (`tts.matcha.icefall.zh-en/0/en-US`), 即使装了只说英文的 Piper lessac; 此前默认是只说中文的 AISHELL-3 时, 英文用 Piper. 新模型读英文整句尚可, 夹在中文里的英文词不如 MeloTTS 清楚 (混合句字错率平均 0.16) | (a) 保持现状 (推荐, 已先行): 规则与 MeloTTS 作默认时相同, 设置的合成组可按语言指定英文语音; (b) 没有显式选默认模型时, 英文优先用首要语言为英文的已装模型 (例如 Piper): 改 `TtsVoiceTable` 的排序与单测约 15 行, 文档两处, changelog 一条; (c) 新模型在本插件里只按中文登记 (不提供英文语音): 中英混读的句子仍由它读, 但 3-Stone AI 等按英文请求时不再用它, 没装其他英文模型的设备英文会变为不可用. 影响: P14.5, 系统引擎与 `speech.speak` | 已定 (a) (2026-11-30 20:2x 维护者在本子会话选: 保持现状, 已实施) |
 
 ---
 

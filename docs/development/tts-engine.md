@@ -13,7 +13,7 @@ roles `RuntimeRoles` infers for imported ones:
 | Model type | Roles | Catalog models |
 | --- | --- | --- |
 | `vits` | `model`, `tokens`, `lexicon[]`, `dataDir`, `ruleFsts[]`, `ruleFars[]` | `tts.vits.melo.zh-en`, `tts.vits.icefall.zh-aishell3`, `tts.vits.piper.en-us-lessac-medium` |
-| `matcha` | `acousticModel`, `vocoder`, `tokens`, `lexicon[]`, `dataDir`, `ruleFsts[]` | `tts.matcha.icefall.zh-baker` |
+| `matcha` | `acousticModel`, `vocoder`, `tokens`, `lexicon[]`, `dataDir`, `ruleFsts[]` | `tts.matcha.icefall.zh-en`, `tts.matcha.icefall.zh-baker` |
 | `kokoro` | `model`, `voices`, `tokens`, `lexicon[]`, `dataDir`, `ruleFsts[]` | `tts.kokoro.multi-lang.v1_1` |
 
 Lexicons and rule FSTs / FARs are joined with commas; `maxNumSentences` is 1 and 4 onnxruntime threads (at most the
@@ -44,6 +44,30 @@ fits; instances in use are never closed. The system engine also drops idle insta
 - Progress reports the characters done after every chunk; a cancel is checked between chunks and in the generation
   callback, so it takes effect within one sentence. Nothing leaves the native callback as an exception: a failure of the
   output stops the generation and is thrown once it returned.
+- Before a chunk goes to the model it is rewritten (`TtsText`), and every generated piece is brought to one loudness
+  before it goes out (`TtsLoudness`). Both are in the loop itself, so `synthesizeToFile`, the tool `speech_synthesize` and
+  the system engine (with it `speech.speak`, the spoken answers of the resident wake words and other apps) share them.
+
+### Loudness (roadmap D237)
+
+The catalog voices measured between -17.9 and -28.6 LUFS, a short MeloTTS answer -39 LUFS. `TtsLoudness` measures each
+piece the model hands over (a clause or a sentence) as ITU-R BS.1770 does, with the K weighting derived for the model's
+sample rate, and applies one gain to -18 LUFS: up or down, at most 24 dB, and at most what leaves 6 dB to the limiter. A
+look-ahead limiter (5 ms on either side) keeps the peaks at -1 dBFS, so nothing is clipped. A piece below -60 LUFS (the
+pause after a sentence) stays as it is, and so does the silence between chunks. A piece is handled when it arrives, so
+the first sound is not delayed; the cost is a few arithmetic operations per sample. There is no setting for it.
+
+### Text (roadmap D238)
+
+`TtsText.prepare` changes only what the model reads; progress stays in positions of the original text.
+
+- Every model that speaks Chinese, in chunks with Chinese characters: `85%` is given as the spoken order (percent before
+  the number), degrees as words with a minus as "below zero", ranges of both and `10~20` with the word for "to", and
+  `2,500` without its comma. The number FSTs of the models read the digits. English sentences are left alone.
+- `tts.matcha.icefall.zh-en` only (`TtsText.SPOKEN_MARKS`): its tokens for quotes, ASCII brackets, dashes, ellipses and
+  arrows are spoken as extra syllables, and `*`, `#`, `~`, `/` and the like as English words. Marks without a reading are
+  dropped (a space stays between Latin letters and digits), dashes and arrows become a comma, an ellipsis a comma or a
+  full stop. `&`, `@`, `+`, `=` and `$` are read by name and stay.
 
 ## `synthesizeToFile`
 
@@ -100,7 +124,9 @@ accepted by `onIsValidVoiceName` / `onLoadVoice` and synthesis, but `getVoices` 
   and 639-1 codes are both accepted, `cmn` reads as Chinese.
 - `onGetDefaultVoiceNameFor` and a request without a voice: the default TTS model first (`speech.models.setDefault`),
   then a voice in its first language, then the matching country, then the installed order, then the model's default
-  speaker.
+  speaker. Without a chosen default the default TTS model is the installed one the catalog recommends: since catalog
+  release 4 `tts.matcha.icefall.zh-en` alone, the default Chinese voice (roadmap D235, D236). As a bilingual model it
+  also answers English requests that name no voice, before a model that only speaks English (appendix D Q177).
 - `CHECK_TTS_DATA` lists `<iso3 language>-<iso3 country>` of every installed language plus the common regions of Chinese
   (CN, TW, HK, SG, MO) and English (US, GB, AU, CA, IN, IE, NZ, SG, ZA), because the system settings enable the sample
   only for a device locale in that list; the catalog languages without an installed model are listed as unavailable.

@@ -7,8 +7,18 @@
   "$data": {
     "v1.6.4": {
       "released_date": "2026/11/30",
+      "hint": [
+        "Las marcas de recomendado han cambiado: en los dispositivos con varios modelos de síntesis y sin un modelo predeterminado elegido en los ajustes, la voz predeterminada puede cambiar (por ejemplo, a Kokoro). El modelo y las voces predeterminados se eligen en el grupo de síntesis de los ajustes; una elección ya hecha no cambia"
+      ],
+      "feature": [
+        "Nuevo modelo de síntesis tts.matcha.icefall.zh-en (Matcha-TTS, chino e inglés, 16 kHz), una voz femenina clara y fuerte, como voz china predeterminada recomendada: si no se ha elegido un modelo predeterminado en los ajustes, el chino del motor de texto a voz del sistema, de speech.speak() y de speech.synthesize() la usa una vez descargada. AISHELL-3 y MeloTTS ya no se marcan como recomendados"
+      ],
       "fix": [
-        "Cuando la apariencia del complemento no coincidía con la del sistema (por ejemplo, un sistema claro con el complemento siguiendo un AutoJs6 oscuro), la pantalla de inicio de un arranque en frío se mostraba primero con el modo del sistema y luego saltaba a la apariencia del complemento. Ahora el complemento comunica su apariencia al sistema, así que en Android 12 y posteriores, desde el segundo inicio después de instalarlo, la pantalla de inicio la usa desde el principio (en Android 11 y anteriores la pantalla de inicio sigue al sistema)"
+        "Cuando la apariencia del complemento no coincidía con la del sistema (por ejemplo, un sistema claro con el complemento siguiendo un AutoJs6 oscuro), la pantalla de inicio de un arranque en frío se mostraba primero con el modo del sistema y luego saltaba a la apariencia del complemento. Ahora el complemento comunica su apariencia al sistema, así que en Android 12 y posteriores, desde el segundo inicio después de instalarlo, la pantalla de inicio la usa desde el principio (en Android 11 y anteriores la pantalla de inicio sigue al sistema)",
+        "En las frases en chino, los porcentajes, las temperaturas y los números con separador de millares se leían mal (\"85%\" como \"85\" o con la palabra inglesa percent, \"26°C\" sin la unidad, \"2,500\" como dos números). Ahora se leen a la manera china"
+      ],
+      "improvement": [
+        "La salida de todos los modelos de síntesis tiene ahora la misma sonoridad (-18 LUFS), con los picos limitados para que no se recorte el sonido. Antes los modelos diferían mucho: AISHELL-3 y MeloTTS, por ejemplo, sonaban unos 10 dB más bajo que la nueva voz china predeterminada y costaba oírlos con el mismo volumen multimedia"
       ]
     },
     "v1.6.3": {
