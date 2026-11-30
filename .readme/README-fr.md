@@ -418,6 +418,12 @@ Les plans, décisions de conception et l'avancement sont suivis sous forme de li
 
 ******
 
+#### v1.6.4
+
+_2026/11/30_
+
+- `Correctif` Lorsque l'apparence du plugin diffère de celle du système (par exemple un système clair et le plugin qui suit un AutoJs6 sombre), l'écran de démarrage d'un démarrage à froid s'affichait d'abord dans le mode du système, puis basculait vers l'apparence du plugin. Le plugin indique désormais son apparence au système, si bien que sur Android 12 et versions ultérieures, à partir du deuxième lancement après l'installation, l'écran de démarrage l'utilise d'emblée (sur Android 11 et versions antérieures, l'écran de démarrage suit toujours le système)
+
 #### v1.6.3
 
 _2026/11/30_
@@ -430,14 +436,6 @@ _2026/11/30_
 _2026/11/20_
 
 - `Amélioration` La page Historique des versions se développe et se réduit désormais par version: une version réduite affiche sa date et le nombre d'entrées par catégorie, une version développée ne nomme chaque catégorie qu'une fois; toutes les versions peuvent être développées ou réduites d'un coup, et la plus récente s'ouvre développée; la page a pour sous-titre le nom du plugin
-
-#### v1.6.1
-
-_2026/11/17_
-
-- `Correctif` Sur certains systèmes (HyperOS par exemple), une dictée ou un mot de réveil lancé pendant qu'AutoJs6 était en arrière-plan laissait le système bloquer le service de premier plan de microphone du plugin sans aucune erreur. Ensuite, le plugin ne démarrait plus ce service pour aucune session, même pour celles ouvertes après le retour d'AutoJs6 au premier plan, si bien que l'enregistrement pouvait être rendu muet quand AutoJs6 passait en arrière-plan ou que l'écran s'éteignait, jusqu'au redémarrage du plugin. Une session bloquée reçoit maintenant un événement warning de code PERMISSION_DENIED, et la session suivante redémarre le service de premier plan. Les services de premier plan du téléchargement des modèles (y compris speech.models.install() dans les scripts) et de la reconnaissance de fichiers de la page Essayer avaient le même problème et sont aussi corrigés
-- `Amélioration` Le téléchargement des modèles utilise désormais le même composant que le centre des plugins d'AutoJs6: une reprise vérifie que le fichier n'a pas été remplacé sur le serveur et recommence depuis le début s'il l'a été, si bien que deux versions ne sont jamais assemblées; un fichier repris qui échoue à la vérification est retéléchargé en entier une fois au lieu d'échouer aussitôt; le SHA-256 est calculé pendant le téléchargement, si bien que le fichier terminé n'est plus relu en entier et que l'installation des gros modèles commence plus tôt; les serveurs occupés (HTTP 408 / 429) sont eux aussi réessayés automatiquement
-- `Amélioration` Après une mise à jour depuis la 1.6.0 ou une version antérieure, le téléchargement inachevé d'un modèle reprend à partir de la partie déjà téléchargée, et un modèle téléchargé mais pas encore installé est utilisé tel quel au lieu d'être téléchargé à nouveau
 
 ##### Pour plus d'historique des versions
 

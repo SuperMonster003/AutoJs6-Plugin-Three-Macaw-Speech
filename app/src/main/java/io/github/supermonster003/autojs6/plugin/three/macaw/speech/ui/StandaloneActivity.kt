@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.ui.appearance.AppearancePreferences
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.ui.appearance.ApplicationNightModeSync
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.ui.appearance.HostAppearance
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.ui.appearance.HostAppearanceReader
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.ui.appearance.LauncherIcons
@@ -99,6 +100,7 @@ abstract class StandaloneActivity : ComponentActivity() {
     private var recreateOnFocus = false
 
     override fun attachBaseContext(newBase: Context) {
+        recordNightMode(newBase)
         appearance = AppearancePreferences.resolve(newBase, HostAppearanceReader.cached(newBase))
         super.attachBaseContext(appearance.wrap(newBase))
     }
@@ -172,9 +174,9 @@ abstract class StandaloneActivity : ComponentActivity() {
      */
     internal fun applyAppearanceChange() {
         val next = AppearancePreferences.resolve(this, HostAppearanceReader.cached(this))
-        if (next == appearance) return
+        if (next == appearance && !ApplicationNightModeSync.pending(this)) return
         if (hasWindowFocus()) {
-            recreate()
+            refresh(next)
             return
         }
         recreateOnFocus = true
@@ -189,12 +191,33 @@ abstract class StandaloneActivity : ComponentActivity() {
     private fun recreatePending() {
         if (recreateOnFocus && !isFinishing && !isDestroyed) {
             recreateOnFocus = false
-            recreate()
+            refresh(AppearancePreferences.resolve(this, HostAppearanceReader.cached(this)))
         }
     }
 
+    /** A changed night mode reaches the system before the screen is recreated, so both land together. zh-CN: 夜间模式的变化先交给系统再重建界面, 两者同时生效. */
+    override fun recreate() {
+        recordNightMode(this)
+        super.recreate()
+    }
+
     private fun refreshIfChanged(next: HostAppearance) {
-        if (next != appearance && !holdsAppearance() && !isFinishing && !isDestroyed) recreate()
+        if (holdsAppearance() || isFinishing || isDestroyed) return
+        refresh(next)
+    }
+
+    /** An unchanged appearance may still change the recorded night mode, see [ApplicationNightModeSync.pending]. zh-CN: 外观未变时记录的夜间模式仍可能要变. */
+    private fun refresh(next: HostAppearance) {
+        if (next != appearance) recreate() else recordNightMode(this)
+    }
+
+    /**
+     * Records the night mode with the system (3-Stone AI D224). A sheet does not: it has no starting window, and a changed
+     * mode makes the system relaunch the screen, which a recording must not see.
+     * zh-CN: 把夜间模式记到系统 (3-Stone AI D224). 弹层不记: 它没有启动画面, 而记录改变时系统会重建界面, 不应打断录音.
+     */
+    private fun recordNightMode(context: Context) {
+        if (!translucentWindow) ApplicationNightModeSync.sync(context)
     }
 
     private fun applyWindowAppearance() {
