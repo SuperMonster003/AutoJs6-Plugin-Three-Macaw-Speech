@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">說話人 %1$d</string>
     <string name="settings_speed">語速</string>
     <string name="settings_speed_note">用於試聽試說頁. 系統引擎使用系統或應用程式設定的語速.</string>
+    <string name="settings_speed_summary">試聽試說 %1$s, 系統朗讀 %2$s</string>
+    <string name="settings_speed_summary_unknown">試聽試說 %1$s, 未能讀取系統朗讀語速</string>
     <string name="settings_speed_value">%1$.1f 倍</string>
+    <string name="settings_speed_value_precise">%1$.2f 倍</string>
     <string name="settings_synthesis">合成</string>
+    <string name="settings_system_rate">系統朗讀語速</string>
+    <string name="settings_system_rate_fallback">無法直接開啟文字轉語音設定. 請在系統設定中找出 \"文字轉語音輸出\", 它通常在無障礙功能內</string>
+    <string name="settings_system_rate_faster">%1$s, 比正常快. 經系統朗讀而沒有自訂語速的應用程式會讀得較快. 輕按可到系統設定更改</string>
+    <string name="settings_system_rate_normal">%1$s, 正常語速. 經系統朗讀而沒有自訂語速的應用程式會使用它. 輕按可到系統設定更改</string>
+    <string name="settings_system_rate_slower">%1$s, 比正常慢. 經系統朗讀而沒有自訂語速的應用程式會讀得較慢. 輕按可到系統設定更改</string>
+    <string name="settings_system_rate_unknown">未能讀取系統朗讀語速. 經系統朗讀而沒有自訂語速的應用程式會使用它. 輕按可到系統設定查看</string>
     <string name="settings_theme_color">主題色</string>
     <string name="settings_tile">快速設定圖塊</string>
     <string name="settings_tile_added">已加入語音指令圖塊</string>

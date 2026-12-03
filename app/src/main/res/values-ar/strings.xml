@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">المتحدث %1$d</string>
     <string name="settings_speed">سرعة الكلام</string>
     <string name="settings_speed_note">تستخدمها شاشة التجربة. يتبع محرك النظام السرعة التي يحددها النظام أو التطبيق.</string>
+    <string name="settings_speed_summary">شاشة التجربة %1$s, النظام %2$s</string>
+    <string name="settings_speed_summary_unknown">شاشة التجربة %1$s, سرعة النظام غير معروفة</string>
     <string name="settings_speed_value">%1$.1fx</string>
+    <string name="settings_speed_value_precise">%1$.2fx</string>
     <string name="settings_synthesis">التركيب</string>
+    <string name="settings_system_rate">سرعة الكلام في النظام</string>
+    <string name="settings_system_rate_fallback">تعذر فتح إعدادات تحويل النص إلى كلام مباشرة. ابحث عن \"تحويل النص إلى كلام\" في إعدادات النظام, وغالبا ما تكون ضمن تسهيل الاستخدام</string>
+    <string name="settings_system_rate_faster">%1$s, أسرع من المعتاد. التطبيقات التي تقرأ بصوت عال عبر النظام دون سرعة خاصة بها تقرأ أسرع. انقر لتغييرها في إعدادات النظام</string>
+    <string name="settings_system_rate_normal">%1$s, السرعة العادية. تستخدمها التطبيقات التي تقرأ بصوت عال عبر النظام دون سرعة خاصة بها. انقر لتغييرها في إعدادات النظام</string>
+    <string name="settings_system_rate_slower">%1$s, أبطأ من المعتاد. التطبيقات التي تقرأ بصوت عال عبر النظام دون سرعة خاصة بها تقرأ أبطأ. انقر لتغييرها في إعدادات النظام</string>
+    <string name="settings_system_rate_unknown">تعذرت قراءة سرعة الكلام في النظام. تستخدمها التطبيقات التي تقرأ بصوت عال عبر النظام دون سرعة خاصة بها. انقر للتحقق منها في إعدادات النظام</string>
     <string name="settings_theme_color">لون السمة</string>
     <string name="settings_tile">مربع الإعدادات السريعة</string>
     <string name="settings_tile_added">تمت إضافة مربع الأمر الصوتي</string>

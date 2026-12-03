@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">Locuteur %1$d</string>
     <string name="settings_speed">Vitesse d\'élocution</string>
     <string name="settings_speed_note">Utilisée par l\'écran d\'essai. Le moteur du système suit la vitesse définie par le système ou par l\'application.</string>
+    <string name="settings_speed_summary">Écran d\'essai %1$s, système %2$s</string>
+    <string name="settings_speed_summary_unknown">Écran d\'essai %1$s, vitesse du système inconnue</string>
     <string name="settings_speed_value">%1$.1fx</string>
+    <string name="settings_speed_value_precise">%1$.2fx</string>
     <string name="settings_synthesis">Synthèse</string>
+    <string name="settings_system_rate">Vitesse d\'élocution du système</string>
+    <string name="settings_system_rate_fallback">Impossible d\'ouvrir directement les paramètres de synthèse vocale. Cherchez \"Synthèse vocale\" dans les paramètres du système, souvent sous Accessibilité</string>
+    <string name="settings_system_rate_faster">%1$s, plus rapide que la normale. Les applications qui lisent à voix haute par le système sans vitesse propre lisent plus vite. Touchez pour la modifier dans les paramètres du système</string>
+    <string name="settings_system_rate_normal">%1$s, la vitesse normale. Les applications qui lisent à voix haute par le système sans vitesse propre l\'utilisent. Touchez pour la modifier dans les paramètres du système</string>
+    <string name="settings_system_rate_slower">%1$s, plus lente que la normale. Les applications qui lisent à voix haute par le système sans vitesse propre lisent plus lentement. Touchez pour la modifier dans les paramètres du système</string>
+    <string name="settings_system_rate_unknown">Impossible de lire la vitesse d\'élocution du système. Les applications qui lisent à voix haute par le système sans vitesse propre l\'utilisent. Touchez pour la vérifier dans les paramètres du système</string>
     <string name="settings_theme_color">Couleur du thème</string>
     <string name="settings_tile">Bloc des Réglages rapides</string>
     <string name="settings_tile_added">Le bloc Commande vocale a été ajouté</string>

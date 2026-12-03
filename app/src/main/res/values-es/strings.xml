@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">Hablante %1$d</string>
     <string name="settings_speed">Velocidad de voz</string>
     <string name="settings_speed_note">Se usa en la pantalla de prueba. El motor del sistema sigue la velocidad del sistema o de la aplicación.</string>
+    <string name="settings_speed_summary">Pantalla de prueba %1$s, sistema %2$s</string>
+    <string name="settings_speed_summary_unknown">Pantalla de prueba %1$s, velocidad del sistema desconocida</string>
     <string name="settings_speed_value">%1$.1fx</string>
+    <string name="settings_speed_value_precise">%1$.2fx</string>
     <string name="settings_synthesis">Síntesis</string>
+    <string name="settings_system_rate">Velocidad de voz del sistema</string>
+    <string name="settings_system_rate_fallback">No se pudieron abrir directamente los ajustes de texto a voz. Busca \"Salida de texto a voz\" en los ajustes del sistema, a menudo en Accesibilidad</string>
+    <string name="settings_system_rate_faster">%1$s, más rápida de lo normal. Las apps que leen en voz alta a través del sistema sin una velocidad propia leen más rápido. Toca para cambiarla en los ajustes del sistema</string>
+    <string name="settings_system_rate_normal">%1$s, la velocidad normal. La usan las apps que leen en voz alta a través del sistema sin una velocidad propia. Toca para cambiarla en los ajustes del sistema</string>
+    <string name="settings_system_rate_slower">%1$s, más lenta de lo normal. Las apps que leen en voz alta a través del sistema sin una velocidad propia leen más despacio. Toca para cambiarla en los ajustes del sistema</string>
+    <string name="settings_system_rate_unknown">No se pudo leer la velocidad de voz del sistema. La usan las apps que leen en voz alta a través del sistema sin una velocidad propia. Toca para consultarla en los ajustes del sistema</string>
     <string name="settings_theme_color">Color del tema</string>
     <string name="settings_tile">Icono de Ajustes rápidos</string>
     <string name="settings_tile_added">Se añadió el icono Comando de voz</string>

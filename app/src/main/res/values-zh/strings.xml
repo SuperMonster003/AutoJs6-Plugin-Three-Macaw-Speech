@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">说话人 %1$d</string>
     <string name="settings_speed">语速</string>
     <string name="settings_speed_note">用于试听试说页. 系统引擎使用系统或应用设置的语速.</string>
+    <string name="settings_speed_summary">试听试说 %1$s, 系统朗读 %2$s</string>
+    <string name="settings_speed_summary_unknown">试听试说 %1$s, 系统朗读语速读不到</string>
     <string name="settings_speed_value">%1$.1f 倍</string>
+    <string name="settings_speed_value_precise">%1$.2f 倍</string>
     <string name="settings_synthesis">合成</string>
+    <string name="settings_system_rate">系统朗读语速</string>
+    <string name="settings_system_rate_fallback">无法直接打开文字转语音设置. 请在系统设置中找到 \"文字转语音输出\", 它通常在无障碍里</string>
+    <string name="settings_system_rate_faster">%1$s, 比正常快. 经系统朗读且没有自设语速的应用会读得更快. 点按可到系统设置修改</string>
+    <string name="settings_system_rate_normal">%1$s, 正常语速. 经系统朗读且没有自设语速的应用使用它. 点按可到系统设置修改</string>
+    <string name="settings_system_rate_slower">%1$s, 比正常慢. 经系统朗读且没有自设语速的应用会读得更慢. 点按可到系统设置修改</string>
+    <string name="settings_system_rate_unknown">读不到系统朗读语速. 经系统朗读且没有自设语速的应用使用它. 点按可到系统设置查看</string>
     <string name="settings_theme_color">主题色</string>
     <string name="settings_tile">快速设置磁贴</string>
     <string name="settings_tile_added">已添加语音指令磁贴</string>

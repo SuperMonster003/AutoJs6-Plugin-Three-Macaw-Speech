@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">Speaker %1$d</string>
     <string name="settings_speed">Speech rate</string>
     <string name="settings_speed_note">Used by the tryout screen. The system engine follows the rate of the system or of the app.</string>
+    <string name="settings_speed_summary">Tryout screen %1$s, system %2$s</string>
+    <string name="settings_speed_summary_unknown">Tryout screen %1$s, system rate unknown</string>
     <string name="settings_speed_value">%1$.1fx</string>
+    <string name="settings_speed_value_precise">%1$.2fx</string>
     <string name="settings_synthesis">Synthesis</string>
+    <string name="settings_system_rate">System speech rate</string>
+    <string name="settings_system_rate_fallback">Could not open the text-to-speech settings directly. Look for \"Text-to-speech output\" in the system settings, often under Accessibility</string>
+    <string name="settings_system_rate_faster">%1$s, faster than normal. Apps that read aloud through the system without a rate of their own read faster. Tap to change it in the system settings</string>
+    <string name="settings_system_rate_normal">%1$s, the normal rate. Apps that read aloud through the system without a rate of their own use it. Tap to change it in the system settings</string>
+    <string name="settings_system_rate_slower">%1$s, slower than normal. Apps that read aloud through the system without a rate of their own read slower. Tap to change it in the system settings</string>
+    <string name="settings_system_rate_unknown">Could not read the system speech rate. Apps that read aloud through the system without a rate of their own use it. Tap to check it in the system settings</string>
     <string name="settings_theme_color">Theme color</string>
     <string name="settings_tile">Quick Settings tile</string>
     <string name="settings_tile_added">The Voice command tile was added</string>

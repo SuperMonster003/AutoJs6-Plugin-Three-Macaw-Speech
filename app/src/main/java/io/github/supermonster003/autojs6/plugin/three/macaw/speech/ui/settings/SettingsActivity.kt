@@ -12,6 +12,7 @@ import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.Settings
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
@@ -215,6 +217,9 @@ class SettingsActivity : StandaloneActivity() {
     private var resident by mutableStateOf(ResidentState())
     private var residentRival by mutableStateOf<ResidentListenerApp?>(null)
 
+    /** Roadmap P15.6.2: the system speech rate, null when it cannot be read. zh-CN: 系统朗读语速, 读不到时为 null. */
+    private var systemRate by mutableStateOf<Int?>(SystemSpeechRate.NORMAL)
+
     /** The enrolled speakers (roadmap D140), null while loading. zh-CN: 已注册的说话人数 (路线图 D140), 加载中为 null. */
     private var speakerCount by mutableStateOf<Int?>(null)
     private var awaitingResidentOverlay = false
@@ -271,6 +276,8 @@ class SettingsActivity : StandaloneActivity() {
         resumeFloating()
         // Back from the accessibility settings: the key trigger may have been turned on there (roadmap D64).
         keyEnabled = KeyTriggerService.isEnabled(this)
+        // Back from the text-to-speech settings: the system speech rate may have changed there (roadmap P15.6.2).
+        systemRate = SystemSpeechRate.read(contentResolver)
         resumeResident()
     }
 
@@ -472,6 +479,26 @@ class SettingsActivity : StandaloneActivity() {
             .firstOrNull { action -> runCatching { startActivity(Intent(action)) }.isSuccess }
         Log.i(TAG, "Assistant settings opened with ${opened ?: "nothing"}")
     }
+
+    /**
+     * Roadmap P15.6.2 (D292): the system text-to-speech settings, where the system speech rate is set; systems without that
+     * page fall back to the accessibility settings (where most systems list it) and the settings home, and a toast over them
+     * tells where to look. [onResume] reads the rate again on the way back.
+     * zh-CN: 路线图 P15.6.2 (D292): 设置系统朗读语速的系统文字转语音设置页; 没有该页面的系统依次退到无障碍设置 (多数系统把它列在那里) 与设置首页,
+     * 并在其上用 toast 提示去哪里找. 返回时 [onResume] 重新读取语速.
+     */
+    private fun openSpeechSettings() {
+        val opened = listOf(ACTION_TTS_SETTINGS, Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS)
+            .firstOrNull { action -> runCatching { startActivity(Intent(action)) }.isSuccess }
+        Log.i(TAG, "Speech settings opened with ${opened ?: "nothing"}")
+        if (opened != ACTION_TTS_SETTINGS) Toast.makeText(this, R.string.settings_system_rate_fallback, Toast.LENGTH_LONG).show()
+    }
+
+    /** The system speech rate written like the tryout rate (D293). zh-CN: 系统朗读语速, 写法同试听语速 (D293). */
+    private fun rateLabel(rate: Int): String = getString(
+        if (SystemSpeechRate.decimals(rate) == 1) R.string.settings_speed_value else R.string.settings_speed_value_precise,
+        SystemSpeechRate.multiple(rate),
+    )
 
     override fun onDestroy() {
         OperationTracker.shared.removeListener(outcomes)
@@ -689,8 +716,25 @@ class SettingsActivity : StandaloneActivity() {
                 SettingsRow(stringResource(R.string.settings_speaker), summary = speakerSummary(), icon = R.drawable.ic_person_24,
                     enabled = speech.speakers.size > 1, onClick = { dialog = Dialog.SPEAKER }, modifier = Modifier.testTag("macaw.settings.speaker"))
                 Hairline()
-                SettingsRow(stringResource(R.string.settings_speed), summary = stringResource(R.string.settings_speed_value, preferences.speed), icon = R.drawable.ic_speed_24,
-                    onClick = { dialog = Dialog.SPEED }, modifier = Modifier.testTag("macaw.settings.speed"))
+                // Roadmap P15.6.2 (D290): the row tells both rates without opening it; the next row warns about a system rate
+                // other than 1.0x and opens the system text-to-speech settings.
+                val tryoutSpeed = stringResource(R.string.settings_speed_value, preferences.speed)
+                val rate = systemRate
+                SettingsRow(stringResource(R.string.settings_speed),
+                    summary = if (rate == null) stringResource(R.string.settings_speed_summary_unknown, tryoutSpeed) else stringResource(R.string.settings_speed_summary, tryoutSpeed, rateLabel(rate)),
+                    icon = R.drawable.ic_speed_24, onClick = { dialog = Dialog.SPEED }, modifier = Modifier.testTag("macaw.settings.speed"))
+                Hairline()
+                val warns = SystemSpeechRate.warns(rate)
+                SettingsRow(stringResource(R.string.settings_system_rate),
+                    summary = when (SystemSpeechRate.tone(rate)) {
+                        SystemSpeechRate.Tone.NORMAL -> stringResource(R.string.settings_system_rate_normal, rateLabel(SystemSpeechRate.NORMAL))
+                        SystemSpeechRate.Tone.FASTER -> stringResource(R.string.settings_system_rate_faster, rateLabel(rate ?: SystemSpeechRate.NORMAL))
+                        SystemSpeechRate.Tone.SLOWER -> stringResource(R.string.settings_system_rate_slower, rateLabel(rate ?: SystemSpeechRate.NORMAL))
+                        SystemSpeechRate.Tone.UNKNOWN -> stringResource(R.string.settings_system_rate_unknown)
+                    },
+                    icon = if (warns) R.drawable.ic_warning_24 else R.drawable.ic_record_voice_over_24,
+                    summaryColor = if (warns) MaterialTheme.colorScheme.error else Color.Unspecified,
+                    onClick = ::openSpeechSettings, modifier = Modifier.testTag("macaw.settings.systemRate"))
                 Hairline()
                 SettingsRow(stringResource(R.string.settings_voices), summary = voicesSummary(), icon = R.drawable.ic_language_24,
                     enabled = speech.voices?.isEmpty() == false, onClick = { dialog = Dialog.VOICE_LANGUAGE }, modifier = Modifier.testTag("macaw.settings.voices"))
@@ -1444,6 +1488,9 @@ class SettingsActivity : StandaloneActivity() {
 
     private companion object {
         const val TAG = "MacawSettings"
+
+        /** The system "Text-to-speech output" page (AOSP `Settings$TextToSpeechSettingsActivity`). zh-CN: 系统 "文字转语音输出" 页. */
+        const val ACTION_TTS_SETTINGS = "com.android.settings.TTS_SETTINGS"
 
         /** The settings entry of the assistant and the recognition service (Manifest alias). zh-CN: 助理与识别服务的设置入口 (Manifest 别名). */
         const val RECOGNITION_ALIAS = ".ui.settings.RecognitionSettingsAlias"

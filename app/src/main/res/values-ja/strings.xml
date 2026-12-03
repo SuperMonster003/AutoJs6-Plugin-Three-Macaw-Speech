@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">話者 %1$d</string>
     <string name="settings_speed">読み上げ速度</string>
     <string name="settings_speed_note">お試し画面で使用します. システムエンジンはシステムまたはアプリが指定した速度に従います.</string>
+    <string name="settings_speed_summary">お試し画面 %1$s, システム %2$s</string>
+    <string name="settings_speed_summary_unknown">お試し画面 %1$s, システムの速度は取得できません</string>
     <string name="settings_speed_value">%1$.1f 倍</string>
+    <string name="settings_speed_value_precise">%1$.2f 倍</string>
     <string name="settings_synthesis">合成</string>
+    <string name="settings_system_rate">システムの読み上げ速度</string>
+    <string name="settings_system_rate_fallback">テキスト読み上げの設定を直接開けませんでした. システム設定で \"テキスト読み上げの出力\" を探してください. 多くはユーザー補助の中にあります</string>
+    <string name="settings_system_rate_faster">%1$s, 標準より速い速度です. システム経由で読み上げ, 独自の速度を指定しないアプリは速く読み上げます. タップするとシステム設定で変更できます</string>
+    <string name="settings_system_rate_normal">%1$s, 標準の速度です. システム経由で読み上げ, 独自の速度を指定しないアプリがこの速度を使います. タップするとシステム設定で変更できます</string>
+    <string name="settings_system_rate_slower">%1$s, 標準より遅い速度です. システム経由で読み上げ, 独自の速度を指定しないアプリはゆっくり読み上げます. タップするとシステム設定で変更できます</string>
+    <string name="settings_system_rate_unknown">システムの読み上げ速度を取得できません. システム経由で読み上げ, 独自の速度を指定しないアプリがこの速度を使います. タップするとシステム設定で確認できます</string>
     <string name="settings_theme_color">テーマ色</string>
     <string name="settings_tile">クイック設定タイル</string>
     <string name="settings_tile_added">音声コマンドのタイルを追加しました</string>

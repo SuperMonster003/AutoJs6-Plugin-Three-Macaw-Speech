@@ -20,6 +20,10 @@
                                                         startActivityForResult, the English recording played through the
                                                         speaker (volume as for tryout); EXTRA_RESULTS and its CER, Stop,
                                                         Cancel, silence and the busy guidance; screenshots as below
+    py .python/device_ui_run.py rate <serial> [out]      SystemSpeechRateDeviceTest (P15.6.2): the settings screen with the
+                                                        system speech rate unset, 1.0x, 2.0x, 1.28x, 0.75x and unreadable,
+                                                        and its entry to the system text-to-speech settings; the test stores
+                                                        the rates and restores the one it found; screenshots as below
     py .python/device_ui_run.py screens <serial> [out]   ScreenCaptureDeviceTest in four appearances (P5.2 / P5.3):
                                                         English light, Simplified Chinese dark, Arabic light (RTL) and
                                                         English dark at font scale 1.3; screenshots are pulled to
@@ -85,6 +89,18 @@ def pull_screens(serial, out, ok):
     return ok and len(pulled) > 0
 
 
+def system_rate(serial, out):
+    adb(serial, "shell", "rm", "-rf", f"/sdcard/Android/data/{PACKAGE}/files/screens", check=False)
+    key = ["shell", "settings", "get", "secure", "tts_default_rate"]
+    before = adb(serial, *key, check=False).strip()
+    adb(serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP", check=False)
+    ok = run_test(serial, "SystemSpeechRateDeviceTest", ["macawPrefix=rate"])
+    after = adb(serial, *key, check=False).strip()
+    # The test restores the rate itself; this line shows it from outside the test as well.
+    print(f"{label(serial)}: system speech rate before {before}, after {after}: {'restored' if before == after else 'CHANGED'}")
+    return pull_screens(serial, out, ok and before == after)
+
+
 def tryout(serial, out, test="TryoutDeviceTest", arguments=("macawTryout=true", "macawPrefix=tryout")):
     adb(serial, "shell", "rm", "-rf", f"/sdcard/Android/data/{PACKAGE}/files/screens", check=False)
     # device_host_scripts.Volume also covers HyperOS / MIUI, which ignore `cmd media_session volume --set` from the shell
@@ -121,6 +137,8 @@ def main(argv):
         return 0 if tryout(serial, argv[2] if len(argv) > 2 else None, "VoiceInputDeviceTest", ("macawVoice=true", "macawPrefix=voice")) else 1
     if action == "screens":
         return 0 if screens(serial, argv[2] if len(argv) > 2 else None) else 1
+    if action == "rate":
+        return 0 if system_rate(serial, argv[2] if len(argv) > 2 else None) else 1
     print(__doc__)
     return 2
 

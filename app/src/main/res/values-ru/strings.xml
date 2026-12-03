@@ -348,8 +348,17 @@
     <string name="settings_speaker_number">Диктор %1$d</string>
     <string name="settings_speed">Скорость речи</string>
     <string name="settings_speed_note">Используется на экране пробы. Системный движок следует скорости, заданной в системе или приложении.</string>
+    <string name="settings_speed_summary">Экран пробы %1$s, система %2$s</string>
+    <string name="settings_speed_summary_unknown">Экран пробы %1$s, скорость системы неизвестна</string>
     <string name="settings_speed_value">%1$.1fx</string>
+    <string name="settings_speed_value_precise">%1$.2fx</string>
     <string name="settings_synthesis">Синтез</string>
+    <string name="settings_system_rate">Скорость речи в системе</string>
+    <string name="settings_system_rate_fallback">Не удалось сразу открыть настройки синтеза речи. Найдите \"Синтез речи\" в настройках системы, обычно в разделе специальных возможностей</string>
+    <string name="settings_system_rate_faster">%1$s, быстрее обычного. Приложения, которые читают вслух через систему без собственной скорости, читают быстрее. Нажмите, чтобы изменить её в настройках системы</string>
+    <string name="settings_system_rate_normal">%1$s, обычная скорость. Её используют приложения, которые читают вслух через систему без собственной скорости. Нажмите, чтобы изменить её в настройках системы</string>
+    <string name="settings_system_rate_slower">%1$s, медленнее обычного. Приложения, которые читают вслух через систему без собственной скорости, читают медленнее. Нажмите, чтобы изменить её в настройках системы</string>
+    <string name="settings_system_rate_unknown">Не удалось узнать скорость речи в системе. Её используют приложения, которые читают вслух через систему без собственной скорости. Нажмите, чтобы проверить её в настройках системы</string>
     <string name="settings_theme_color">Цвет темы</string>
     <string name="settings_tile">Плитка быстрых настроек</string>
     <string name="settings_tile_added">Плитка Голосовая команда добавлена</string>
