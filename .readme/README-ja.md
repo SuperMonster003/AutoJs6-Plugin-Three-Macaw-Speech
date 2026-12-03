@@ -231,7 +231,7 @@ speech.resident.enable();
 - `speech.diarize(file, options)` は話者を分け, 時間順の区間 (`segments`. それぞれ `startMillis`, `endMillis` と 0 から番号を振った `speaker` を持つ) と人数 (`speakers`) を返します. オプション `speakers` で人数を指定でき (0 は自動判定, 最大 20), `identify: true` で登録済みの声紋に合う話者に名前を付けます (`names`). `speech.detectLanguage(file, { windows })` は音声の先頭のいくつかの区間 (各 30 秒, デフォルト 3 つ) を文ごとに判定します. `language` は話された時間が最も長い言語, `candidates` は言語ごとの話された時間の割合, `segments` は文ごとの言語です. `speech.tag(file, { topK, timeline })` は 10 秒ごとの区間を採点し, スコアの高いラベル (AudioSet の 527 個の英語ラベル, デフォルト 5 個) を返します. `timeline: true` で区間ごとのラベルも付きます. 3 つとも `onProgress(done, total)` で進捗を報告でき, Promise を返す `...Async` 版があります. AutoJs6 6.8.0 正式版と対応するモデルが必要です.
 - プラグイン全体で同時に使える前面のマイクセッションは 1 つ (書き起こしまたはウェイクワード) で, 2 つ目は `SESSION_BUSY` で失敗します. AutoJs6 6.8.1 以降, `speech.wake(keywords, { background: true })` で開いたウェイクワードセッションは常時ウェイクワードと一緒にバックグラウンドで検出し, ほかのマイクセッションが来ると一時停止して譲り (`paused` イベント), 終わると再開します (`resumed` イベント). 相手を失敗させることはありません. マイクの権限がないと呼び出しは `PERMISSION_DENIED` で失敗し, プラグインのホーム画面で許可できます. ほかのアプリが録音中でプラグインがマイクを開けない, または無音しか受け取れないときのエラーコードは `MICROPHONE_BUSY` です (AutoJs6 6.8.1 とプラグイン 1.7.0 以降). マイクを開けないときはセッションが失敗し, 無音のときは `warning` イベントで報告してセッションは続きます. 自動で譲るウェイクワードセッションはエラーにせずそのまま譲ります. 認識したテキストが AutoJs6 のログに書き込まれることはありません.
 - AutoJs6 6.8.0 以降では, スクリプトからも `plugins.tools.call` でこれらのプラグインツールを呼び出せます (例: `plugins.tools.call('speech_speak', { text: 'こんにちは' })`). 引数は MCP Server から見えるものと同じです. 普段のスクリプトでは `speech` モジュールを直接使う方が柔軟です.
-- すべてのメソッド, オプション, イベント, エラーコードは [AutoJs6 ドキュメント](https://docs.autojs6.com/#/speech) を参照してください. AutoJs6 のサンプル > 3-Macaw Speech には, ファイルへの書き起こし, ウェイクワードと書き起こし, TTS による通知, 音声コマンドを Agent に渡す, 話者認識, 話者分け, 言語識別, 音のタグ付けの 8 つのサンプルがあります.
+- すべてのメソッド, オプション, イベント, エラーコードは [AutoJs6 ドキュメント](https://supermonster003.github.io/AutoJs6-Documentation/#/speech) を参照してください. AutoJs6 のサンプル > 3-Macaw Speech には, ファイルへの書き起こし, ウェイクワードと書き起こし, TTS による通知, 音声コマンドを Agent に渡す, 話者認識, 話者分け, 言語識別, 音のタグ付けの 8 つのサンプルがあります.
 
 ******
 
@@ -435,6 +435,7 @@ _2026/11/30_
 - `改善` すべての合成モデルの出力を同じ音の大きさ (-18 LUFS) にそろえ, ピークを制限して音割れを防ぐようにしました. これまではモデルごとの差が大きく, たとえば AISHELL-3 と MeloTTS は新しい既定の中国語音声より約 10 dB 小さく, 同じメディア音量では聞き取りにくい状態でした
 - `改善` 設定の "読み上げ速度" の行にお試しページの速度とシステムの読み上げ速度の両方が表示され, その下に "システムの読み上げ速度" の行が加わりました. システムの速度が 1.0 倍以外のときは警告アイコンと赤い文字で知らせ, タップするとシステムの "テキスト読み上げの出力" 設定が開きます (開けないときはシステム設定を開き, どこを探すかを案内します). 戻ると表示が更新されます. システム経由で読み上げ, 独自の速度を指定しないアプリはすべてシステムの速度で読み上げます. これまで設定にはお試しの速度しか表示されず, システムの速度を上げていると速すぎるのに理由がわかりませんでした
 - `改善` ほかのアプリが録音中でプラグインがマイクを開けない, または無音しか受け取れないとき, 音声入力シート, お試しページ, スクリプトのエラーは "ほかのアプリが録音中" と説明するようになり, エンジンの失敗や録音権限がないといった大まかな報告はしなくなりました. AutoJs6 6.8.1 以降ではスクリプトにエラーコード MICROPHONE_BUSY が返り, それより前の AutoJs6 では従来のコードのまま説明文だけが変わります
+- `改善` autojs6.com へのリンクを GitHub 上のアドレスに変更 (このドメインは 2027 年 3 月で期限切れ)
 
 #### v1.6.3
 
@@ -488,5 +489,5 @@ py -I .python\corresponding_source.py build --downloads <directory outside the r
 ******
 
 - AutoJs6 プロジェクト: https://github.com/SuperMonster003/AutoJs6
-- AutoJs6 ドキュメント: speech モジュール: https://docs.autojs6.com/#/speech
+- AutoJs6 ドキュメント: speech モジュール: https://supermonster003.github.io/AutoJs6-Documentation/#/speech
 - sherpa-onnx プロジェクト: https://github.com/k2-fsa/sherpa-onnx

@@ -37,7 +37,7 @@ wake.on("wake", e => {
 - `speech.recognize` transcribes an audio file and `speech.synthesize` writes text to a WAV file; both block and cannot be called on the UI thread, so use `recognizeAsync` and `synthesizeAsync` in UI scripts.
 - Only one dictation or wake session can be open at a time; opening another fails with `SESSION_BUSY` instead of waiting in line.
 - Node.js scripts use the same API through `autojs6:speech`; Bun scripts use `host.speech`, which needs the `speech.control` authorization.
-- See [AutoJs6 docs > speech](https://docs.autojs6.com/#/speech) for the full usage, including speaker recognition, audio analysis and model management.
+- See [AutoJs6 docs > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech) for the full usage, including speaker recognition, audio analysis and model management.
 
 ### Requirements
 

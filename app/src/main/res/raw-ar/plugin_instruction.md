@@ -37,7 +37,7 @@ wake.on("wake", e => {
 - تحول `speech.recognize` ملفا صوتيا إلى نص, وتركب `speech.synthesize` النص في ملف WAV; وكلتاهما تحجب التنفيذ ولا يمكن استدعاؤهما في خيط الواجهة, لذا استخدم `recognizeAsync` و `synthesizeAsync` في سكربتات الواجهة.
 - لا يمكن فتح أكثر من جلسة إملاء أو تنبيه واحدة في الوقت نفسه; وفتح جلسة أخرى يفشل بالخطأ `SESSION_BUSY` دون انتظار دور.
 - تستخدم سكربتات Node.js الواجهة البرمجية نفسها عبر `autojs6:speech`; وتستخدم سكربتات Bun الكائن `host.speech`, ويتطلب ذلك تفويض `speech.control`.
-- الاستخدام الكامل, بما فيه التعرف على المتحدث وتحليل الصوت وإدارة النماذج, في [وثائق AutoJs6 > speech](https://docs.autojs6.com/#/speech).
+- الاستخدام الكامل, بما فيه التعرف على المتحدث وتحليل الصوت وإدارة النماذج, في [وثائق AutoJs6 > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech).
 
 ### المتطلبات
 

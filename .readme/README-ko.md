@@ -231,7 +231,7 @@ speech.resident.enable();
 - `speech.diarize(file, options)`는 화자를 분리하여 시간순 구간 (`segments`, 각각 `startMillis`, `endMillis`, 0부터 번호를 매긴 `speaker`)과 인원 (`speakers`)을 반환합니다. 옵션 `speakers`로 인원을 지정할 수 있고 (0은 자동 판단, 최대 20), `identify: true`는 등록된 성문과 맞는 화자에 이름을 붙입니다 (`names`). `speech.detectLanguage(file, { windows })`는 음성 앞부분의 몇 개 구간 (각 30초, 기본 3개)을 문장별로 판별합니다. `language`는 가장 오래 말한 언어, `candidates`는 언어별 말한 시간의 비율, `segments`는 문장별 언어입니다. `speech.tag(file, { topK, timeline })`는 10초 구간마다 점수를 매겨 점수가 높은 라벨 (AudioSet의 영어 라벨 527개, 기본 5개)을 반환하며, `timeline: true`면 구간별 라벨도 붙습니다. 셋 모두 `onProgress(done, total)`로 진행 상황을 알리고, Promise를 반환하는 `...Async` 버전이 있습니다. AutoJs6 6.8.0 정식판과 해당 모델이 필요합니다.
 - 플러그인 전체에서 동시에 하나의 포그라운드 마이크 세션 (받아쓰기 또는 호출어)만 열 수 있으며, 두 번째는 `SESSION_BUSY`로 실패합니다. AutoJs6 6.8.1 부터 `speech.wake(keywords, { background: true })`로 연 호출어 세션은 상시 호출어와 함께 백그라운드에서 감지하고, 다른 마이크 세션이 오면 일시 중지하여 양보하고 (`paused` 이벤트) 끝나면 다시 시작하므로 (`resumed` 이벤트) 상대를 실패시키지 않습니다. 마이크 권한이 없으면 호출이 `PERMISSION_DENIED`로 실패하며, 플러그인 홈 화면에서 허용할 수 있습니다. 다른 앱이 녹음 중이어서 플러그인이 마이크를 열 수 없거나 무음만 받을 때의 오류 코드는 `MICROPHONE_BUSY`입니다 (AutoJs6 6.8.1과 플러그인 1.7.0부터). 마이크를 열 수 없으면 세션이 실패하고, 무음이면 `warning` 이벤트로 보고하며 세션은 계속됩니다. 자동으로 양보하는 호출어 세션은 오류 없이 바로 양보합니다. 인식된 텍스트는 AutoJs6 로그에 기록되지 않습니다.
 - AutoJs6 6.8.0 이상에서는 스크립트에서도 `plugins.tools.call`로 이 플러그인 도구들를 호출할 수 있습니다 (예: `plugins.tools.call('speech_speak', { text: '안녕하세요' })`). 인수는 MCP Server가 보는 것과 같습니다. 평소 스크립트에서는 `speech` 모듈을 직접 쓰는 편이 더 유연합니다.
-- 모든 메서드, 옵션, 이벤트, 오류 코드는 [AutoJs6 문서](https://docs.autojs6.com/#/speech)를 참고하세요. AutoJs6의 샘플 > 3-Macaw Speech에는 파일로 받아쓰기, 호출어와 받아쓰기, TTS 알림, 음성 명령을 Agent에 넘기기, 화자 인식, 화자 분리, 언어 식별, 오디오 태그 등 8개의 샘플이 있습니다.
+- 모든 메서드, 옵션, 이벤트, 오류 코드는 [AutoJs6 문서](https://supermonster003.github.io/AutoJs6-Documentation/#/speech)를 참고하세요. AutoJs6의 샘플 > 3-Macaw Speech에는 파일로 받아쓰기, 호출어와 받아쓰기, TTS 알림, 음성 명령을 Agent에 넘기기, 화자 인식, 화자 분리, 언어 식별, 오디오 태그 등 8개의 샘플이 있습니다.
 
 ******
 
@@ -435,6 +435,7 @@ _2026/11/30_
 - `개선` 모든 합성 모델의 출력 음량을 같은 크기 (-18 LUFS)로 맞추고 피크를 제한해 소리가 깨지지 않습니다. 이전에는 모델마다 차이가 커서, 예를 들어 AISHELL-3와 MeloTTS는 새 기본 중국어 음성보다 약 10 dB 작아 같은 미디어 음량에서 알아듣기 어려웠습니다
 - `개선` 설정의 "말하기 속도" 행에 체험 페이지의 속도와 시스템 말하기 속도가 함께 표시되고, 그 아래에 "시스템 말하기 속도" 행이 추가되었습니다. 시스템 속도가 1.0배가 아니면 경고 아이콘과 빨간 글자로 알려 주며, 탭하면 시스템의 "텍스트 음성 변환 출력" 설정이 열리고 (열 수 없으면 시스템 설정을 열고 어디서 찾을지 안내합니다) 돌아오면 표시가 새로 고쳐집니다. 시스템을 통해 읽으면서 자체 속도를 지정하지 않는 앱은 모두 시스템 속도로 읽습니다. 이전에는 설정에 체험 속도만 표시되어, 시스템 속도를 높여 두면 너무 빠르게 들려도 이유를 알 수 없었습니다
 - `개선` 다른 앱이 녹음 중이어서 플러그인이 마이크를 열 수 없거나 무음만 받을 때, 받아쓰기 시트, 체험 페이지와 스크립트의 오류가 "다른 앱이 녹음 중" 이라고 설명하며, 엔진 실패나 녹음 권한 없음처럼 뭉뚱그려 보고하지 않습니다. AutoJs6 6.8.1 부터 스크립트는 오류 코드 MICROPHONE_BUSY 를 받고, 그 이전의 AutoJs6 은 기존 코드를 그대로 받되 설명만 바뀝니다
+- `개선` autojs6.com으로 연결되던 링크를 GitHub 주소로 변경함 (해당 도메인은 2027년 3월에 만료됨)
 
 #### v1.6.3
 
@@ -488,5 +489,5 @@ py -I .python\corresponding_source.py build --downloads <directory outside the r
 ******
 
 - AutoJs6 프로젝트: https://github.com/SuperMonster003/AutoJs6
-- AutoJs6 문서: speech 모듈: https://docs.autojs6.com/#/speech
+- AutoJs6 문서: speech 모듈: https://supermonster003.github.io/AutoJs6-Documentation/#/speech
 - sherpa-onnx 프로젝트: https://github.com/k2-fsa/sherpa-onnx

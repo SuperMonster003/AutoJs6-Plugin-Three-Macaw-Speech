@@ -231,7 +231,7 @@ speech.resident.enable();
 - `speech.diarize(file, options)` 分離說話者, 傳回按時間排列的輪次 (`segments`, 每項有 `startMillis`, `endMillis` 與從 0 編號的 `speaker`) 與人數 (`speakers`); 選項 `speakers` 指定人數 (0 為自動判斷, 最多 20), `identify: true` 用已註冊的聲紋為說話者認出名字 (`names`). `speech.detectLanguage(file, { windows })` 逐句判斷語音前幾個視窗 (每個 30 秒, 預設 3 個) 的語言: `language` 是說話時長最長的語言, `candidates` 是各語言的時長占比, `segments` 是每句的語言. `speech.tag(file, { topK, timeline })` 按 10 秒的視窗評分, 傳回得分最高的標籤 (AudioSet 的 527 個英文標籤, 預設 5 個), `timeline: true` 附上每個視窗的標籤. 三者都可以用 `onProgress(done, total)` 回報進度, 各有傳回 Promise 的 `...Async` 版本; 需要 AutoJs6 6.8.0 正式版與對應的模型.
 - 整個外掛同一時間只有一個前景麥克風工作階段 (聽寫或喚醒), 第二個以 `SESSION_BUSY` 失敗; AutoJs6 6.8.1 起, `speech.wake(keywords, { background: true })` 開啟的喚醒工作階段與常駐喚醒一起在背景偵測, 其他麥克風工作階段到來時自動暫停讓出 (`paused` 事件), 結束後恢復 (`resumed` 事件), 不會讓對方失敗; 缺少麥克風權限時呼叫以 `PERMISSION_DENIED` 失敗, 開啟外掛首頁授予即可. 其他應用程式正在錄音, 外掛無法開啟麥克風或收到靜音時, 錯誤代碼為 `MICROPHONE_BUSY` (AutoJs6 6.8.1 與外掛 1.7.0 起): 無法開啟麥克風時工作階段失敗, 收到靜音時以 `warning` 事件回報, 工作階段繼續; 開啟自動讓出的喚醒工作階段則直接讓出, 不回報錯誤. 辨識出的文字不會寫入 AutoJs6 的記錄.
 - AutoJs6 6.8.0 及以上, 指令碼也可以透過 `plugins.tools.call` 呼叫這些外掛工具, 例如 `plugins.tools.call('speech_speak', { text: '你好' })`; 參數與 MCP Server 看到的相同. 日常指令碼直接用 `speech` 模組更靈活.
-- 完整的方法, 選項, 事件與錯誤碼見 [AutoJs6 文件](https://docs.autojs6.com/#/speech); AutoJs6 的示例程式碼 > 3-Macaw Speech 中有聽寫到檔案, 喚醒詞與聽寫, TTS 播報, 語音指令交給 Agent, 說話者辨識, 說話者分離, 語言辨識與音訊標籤八個範例.
+- 完整的方法, 選項, 事件與錯誤碼見 [AutoJs6 文件](https://supermonster003.github.io/AutoJs6-Documentation/#/speech); AutoJs6 的示例程式碼 > 3-Macaw Speech 中有聽寫到檔案, 喚醒詞與聽寫, TTS 播報, 語音指令交給 Agent, 說話者辨識, 說話者分離, 語言辨識與音訊標籤八個範例.
 
 ******
 
@@ -435,6 +435,7 @@ _2026/11/30_
 - `優化` 所有合成模型的輸出統一到相同的響度 (-18 LUFS), 並限制峰值, 不會削波. 先前各模型的音量相差很大, 例如 AISHELL-3 與 MeloTTS 比新的預設中文音色小約 10 dB, 在同樣的媒體音量下很難聽清楚
 - `優化` 設定頁的 "語速" 一列同時顯示試聽試說頁的語速與系統朗讀語速, 下方新增 "系統朗讀語速" 一列: 系統語速不是 1.0 倍時以警告圖示與紅字提醒, 輕觸即可開啟系統的 "文字轉語音輸出" 設定 (無法開啟時改為開啟系統設定並提示該到哪裡找), 返回後自動重新整理. 透過系統朗讀且未自行設定語速的應用程式都按系統語速朗讀, 先前設定頁只顯示試聽試說頁的語速, 系統語速調快後聽起來太快卻看不出原因
 - `優化` 其他應用程式正在錄音, 外掛無法開啟麥克風或收到靜音時, 聽寫面板, 試用頁與指令碼的錯誤訊息改為說明 "其他應用程式正在錄音", 不再籠統地回報引擎失敗或沒有錄音權限. AutoJs6 6.8.1 起指令碼取得錯誤代碼 MICROPHONE_BUSY; 較早的 AutoJs6 仍取得原來的代碼, 只是說明文字改了
+- `優化` 指向 autojs6.com 的連結改為 GitHub 上的網址 (該網域將於 2027 年 3 月到期)
 
 #### v1.6.3
 
@@ -488,5 +489,5 @@ py -I .python\corresponding_source.py build --downloads <directory outside the r
 ******
 
 - AutoJs6 專案: https://github.com/SuperMonster003/AutoJs6
-- AutoJs6 文件: speech 模組: https://docs.autojs6.com/#/speech
+- AutoJs6 文件: speech 模組: https://supermonster003.github.io/AutoJs6-Documentation/#/speech
 - sherpa-onnx 專案: https://github.com/k2-fsa/sherpa-onnx

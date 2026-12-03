@@ -37,7 +37,7 @@ wake.on("wake", e => {
 - `speech.recognize` は音声ファイルを文字にし, `speech.synthesize` はテキストを WAV ファイルに合成します. どちらもブロックするため UI スレッドでは呼び出せません. UI スクリプトでは `recognizeAsync` と `synthesizeAsync` を使ってください.
 - 同時に開ける音声入力またはウェイクワードのセッションは 1 つだけで, もう 1 つ開こうとすると順番待ちせずに `SESSION_BUSY` で失敗します.
 - Node.js スクリプトは `autojs6:speech` で同じ API を使えます. Bun スクリプトは `host.speech` を使い, `speech.control` の許可が必要です.
-- 話者認識, 音声分析, モデル管理などの詳しい使い方は [AutoJs6 ドキュメント > speech](https://docs.autojs6.com/#/speech) を参照してください.
+- 話者認識, 音声分析, モデル管理などの詳しい使い方は [AutoJs6 ドキュメント > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech) を参照してください.
 
 ### 動作要件
 

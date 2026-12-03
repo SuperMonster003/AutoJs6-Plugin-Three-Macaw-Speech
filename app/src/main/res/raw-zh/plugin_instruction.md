@@ -37,7 +37,7 @@ wake.on("wake", e => {
 - `speech.recognize` 把音频文件识别成文字, `speech.synthesize` 把文字合成为 WAV 文件; 两者都会阻塞, 不能在 UI 线程调用, 界面脚本中改用 `recognizeAsync` 与 `synthesizeAsync`.
 - 同一时间只能打开一个听写或唤醒会话, 再打开一个会以 `SESSION_BUSY` 失败, 不会排队.
 - Node.js 脚本通过 `autojs6:speech` 使用同一套接口; Bun 脚本通过 `host.speech` 使用, 需要 `speech.control` 授权.
-- 说话人识别, 音频分析与模型管理等完整用法见 [AutoJs6 文档 > speech](https://docs.autojs6.com/#/speech).
+- 说话人识别, 音频分析与模型管理等完整用法见 [AutoJs6 文档 > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech).
 
 ### 运行要求
 

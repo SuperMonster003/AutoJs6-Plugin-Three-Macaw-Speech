@@ -231,7 +231,7 @@ speech.resident.enable();
 - `speech.diarize(file, options)` 分离说话人, 返回按时间排列的轮次 (`segments`, 每项有 `startMillis`, `endMillis` 与从 0 编号的 `speaker`) 与人数 (`speakers`); 选项 `speakers` 指定人数 (0 为自动判断, 至多 20), `identify: true` 用已注册的声纹给说话人认出名字 (`names`). `speech.detectLanguage(file, { windows })` 逐句判断语音前几个窗口 (每个 30 秒, 默认 3 个) 的语种: `language` 是说话时长最长的语种, `candidates` 是各语种的时长占比, `segments` 是每句的语种. `speech.tag(file, { topK, timeline })` 按 10 秒的窗口打分, 返回得分最高的标签 (AudioSet 的 527 个英文标签, 默认 5 个), `timeline: true` 附上每个窗口的标签. 三者都可以用 `onProgress(done, total)` 报告进度, 各有返回 Promise 的 `...Async` 版本; 需要 AutoJs6 6.8.0 正式版与对应的模型.
 - 整个插件同一时间只有一个前台麦克风会话 (听写或唤醒), 第二个以 `SESSION_BUSY` 失败; AutoJs6 6.8.1 起, `speech.wake(keywords, { background: true })` 打开的唤醒会话与常驻唤醒一起在后台检测, 其他麦克风会话到来时自动暂停让出 (`paused` 事件), 结束后恢复 (`resumed` 事件), 不会让对方失败; 缺少麦克风权限时调用以 `PERMISSION_DENIED` 失败, 打开插件首页授予即可. 别的应用正在录音, 插件打不开麦克风或收到静音时, 错误代码为 `MICROPHONE_BUSY` (AutoJs6 6.8.1 与插件 1.7.0 起): 打不开麦克风时会话失败, 收到静音时以 `warning` 事件报告, 会话继续; 开着自动让出的唤醒会话则直接让出, 不报错. 识别出的文字不会写入 AutoJs6 的日志.
 - AutoJs6 6.8.0 及以上, 脚本也可以经 `plugins.tools.call` 调用这些插件工具, 例如 `plugins.tools.call('speech_speak', { text: '你好' })`; 参数与 MCP Server 看到的相同. 日常脚本直接用 `speech` 模块更灵活.
-- 完整的方法, 选项, 事件与错误码见 [AutoJs6 文档](https://docs.autojs6.com/#/speech); AutoJs6 的示例代码 > 3-Macaw Speech 中有听写到文件, 唤醒词与听写, TTS 播报, 语音命令交给 Agent, 说话人识别, 说话人分离, 语种识别与音频标签八个示例.
+- 完整的方法, 选项, 事件与错误码见 [AutoJs6 文档](https://supermonster003.github.io/AutoJs6-Documentation/#/speech); AutoJs6 的示例代码 > 3-Macaw Speech 中有听写到文件, 唤醒词与听写, TTS 播报, 语音命令交给 Agent, 说话人识别, 说话人分离, 语种识别与音频标签八个示例.
 
 ******
 
@@ -435,6 +435,7 @@ _2026/11/30_
 - `优化` 所有合成模型的输出统一到相同的响度 (-18 LUFS), 并限制峰值, 不会削波. 此前各模型的音量相差很大, 例如 AISHELL-3 与 MeloTTS 比新的默认中文音色轻约 10 dB, 在同样的媒体音量下很难听清
 - `优化` 设置页的 "语速" 一行同时显示试听试说页的语速与系统朗读语速, 下面新增 "系统朗读语速" 一行: 系统语速不是 1.0 倍时用警告图标与红字提醒, 点按打开系统的 "文字转语音输出" 设置 (打不开时改为打开系统设置并提示去哪里找), 返回后自动刷新. 经系统朗读且没有自设语速的应用都按系统语速朗读, 此前设置页只显示试听试说页的语速, 系统语速调快后听起来太快却看不出原因
 - `优化` 别的应用正在录音, 插件打不开麦克风或收到静音时, 听写弹层, 试用页与脚本的报错改为说明 "别的应用正在录音", 不再笼统地报告引擎失败或没有录音权限. AutoJs6 6.8.1 起脚本得到错误代码 MICROPHONE_BUSY; 较早的 AutoJs6 仍得到原来的代码, 只是说明文字改了
+- `优化` 指向 autojs6.com 的链接改为 GitHub 上的地址 (该域名将于 2027 年 3 月到期)
 
 #### v1.6.3
 
@@ -488,5 +489,5 @@ py -I .python\corresponding_source.py build --downloads <directory outside the r
 ******
 
 - AutoJs6 项目: https://github.com/SuperMonster003/AutoJs6
-- AutoJs6 文档: speech 模块: https://docs.autojs6.com/#/speech
+- AutoJs6 文档: speech 模块: https://supermonster003.github.io/AutoJs6-Documentation/#/speech
 - sherpa-onnx 项目: https://github.com/k2-fsa/sherpa-onnx

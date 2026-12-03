@@ -272,7 +272,7 @@
     "`speech.recognize` transcribe un archivo de audio y `speech.synthesize` guarda texto en un archivo WAV; ambos bloquean y no se pueden llamar en el hilo de UI, así que en scripts de interfaz usa `recognizeAsync` y `synthesizeAsync`.",
     "Solo puede haber una sesión de dictado o de activación abierta a la vez; abrir otra falla con `SESSION_BUSY` en lugar de esperar turno.",
     "Los scripts de Node.js usan la misma API mediante `autojs6:speech`; los de Bun usan `host.speech`, que requiere la autorización `speech.control`.",
-    "El uso completo, incluidos el reconocimiento del hablante, el análisis de audio y la gestión de modelos, está en [Documentación de AutoJs6 > speech](https://docs.autojs6.com/#/speech)."
+    "El uso completo, incluidos el reconocimiento del hablante, el análisis de audio y la gestión de modelos, está en [Documentación de AutoJs6 > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech)."
   ],
   "instruction_h3_requirements": "Requisitos",
   "instruction_requirements": [

@@ -272,7 +272,7 @@
     "`speech.recognize` 把音訊檔案辨識成文字, `speech.synthesize` 把文字合成為 WAV 檔案; 兩者都會阻塞, 不能在 UI 執行緒呼叫, 介面指令碼中改用 `recognizeAsync` 與 `synthesizeAsync`.",
     "同一時間只能開啟一個聽寫或喚醒工作階段, 再開啟一個會以 `SESSION_BUSY` 失敗, 不會排隊.",
     "Node.js 指令碼透過 `autojs6:speech` 使用同一套介面; Bun 指令碼透過 `host.speech` 使用, 需要 `speech.control` 授權.",
-    "說話者辨識, 音訊分析與模型管理等完整用法見 [AutoJs6 文件 > speech](https://docs.autojs6.com/#/speech)."
+    "說話者辨識, 音訊分析與模型管理等完整用法見 [AutoJs6 文件 > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech)."
   ],
   "instruction_h3_requirements": "執行需求",
   "instruction_requirements": [

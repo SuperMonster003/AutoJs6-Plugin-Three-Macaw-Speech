@@ -37,7 +37,7 @@ wake.on("wake", e => {
 - `speech.recognize` transcrit un fichier audio et `speech.synthesize` enregistre du texte dans un fichier WAV; ces deux méthodes sont bloquantes et ne peuvent pas être appelées sur le thread UI, utilisez donc `recognizeAsync` et `synthesizeAsync` dans les scripts d'interface.
 - Une seule session de dictée ou de réveil peut être ouverte à la fois; en ouvrir une autre échoue avec `SESSION_BUSY`, sans file d'attente.
 - Les scripts Node.js utilisent la même API via `autojs6:speech`; les scripts Bun utilisent `host.speech`, qui nécessite l'autorisation `speech.control`.
-- L'utilisation complète, dont la reconnaissance du locuteur, l'analyse audio et la gestion des modèles, est décrite dans [Documentation AutoJs6 > speech](https://docs.autojs6.com/#/speech).
+- L'utilisation complète, dont la reconnaissance du locuteur, l'analyse audio et la gestion des modèles, est décrite dans [Documentation AutoJs6 > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech).
 
 ### Prérequis
 

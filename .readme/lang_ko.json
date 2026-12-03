@@ -272,7 +272,7 @@
     "`speech.recognize`는 오디오 파일을 텍스트로 인식하고 `speech.synthesize`는 텍스트를 WAV 파일로 합성합니다. 둘 다 블로킹 방식이라 UI 스레드에서 호출할 수 없으므로, UI 스크립트에서는 `recognizeAsync`와 `synthesizeAsync`를 사용하세요.",
     "받아쓰기나 호출어 세션은 한 번에 하나만 열 수 있으며, 하나 더 열면 대기하지 않고 `SESSION_BUSY`로 실패합니다.",
     "Node.js 스크립트는 `autojs6:speech`로 같은 API를 사용하고, Bun 스크립트는 `host.speech`를 사용하며 `speech.control` 권한 부여가 필요합니다.",
-    "화자 인식, 오디오 분석, 모델 관리 등 전체 사용법은 [AutoJs6 문서 > speech](https://docs.autojs6.com/#/speech)를 참고하세요."
+    "화자 인식, 오디오 분석, 모델 관리 등 전체 사용법은 [AutoJs6 문서 > speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech)를 참고하세요."
   ],
   "instruction_h3_requirements": "요구 사항",
   "instruction_requirements": [
