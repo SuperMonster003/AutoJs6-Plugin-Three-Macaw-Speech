@@ -14,7 +14,7 @@
 - **Speech synthesis**: neural voices read text aloud or save it as audio files; as the system text-to-speech engine, it also reads aloud for the AutoJs6 `tts` module and other apps.
 - **Voice input and digital assistant**: microphone buttons in other apps can use it for offline dictation; as the default digital assistant, long-press the power or Home key, say a sentence, and the text goes to an app that accepts voice commands.
 - **Triggers**: entry points such as the "Quick Settings tile", "Home screen widget and shortcut" and "Floating microphone" all open the same dictation sheet; it does not record at other times.
-- **Resident wake word**: off by default; when on, saying a wake word opens the dictation sheet, and a wake word can also "Send a broadcast" or "Notify only" instead. While it is on, the microphone indicator stays lit and battery use goes up.
+- **Resident wake word**: off by default; when on, saying a wake word opens the dictation sheet, and a wake word can also "Send a broadcast" or "Notify only" instead. While it is on, the microphone indicator stays lit and battery use goes up. When another app records (such as the voice input of a keyboard), it steps aside for a while.
 - **Speaker recognition**: enroll your voice on the "Speakers" page, then turn on "Only enrolled voices" so the resident wake word responds only to enrolled people.
 - **File transcription and analysis**: the "File" tab of "Try it out" turns audio into text and can "Save as subtitles"; it can also separate speakers, identify the language and tag sounds.
 - **Model management**: a model is enabled only after each of its files is verified; when a new version is out, update it right on the model card, or use "Import a local model".
