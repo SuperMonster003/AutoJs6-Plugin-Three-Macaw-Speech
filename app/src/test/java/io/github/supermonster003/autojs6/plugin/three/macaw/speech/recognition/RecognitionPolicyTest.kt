@@ -92,6 +92,8 @@ class RecognitionPolicyTest {
 
         assertEquals(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, RecognitionPolicy.error(SpeechErrorCodes.PERMISSION_DENIED, recording = false))
         assertEquals(SpeechRecognizer.ERROR_RECOGNIZER_BUSY, RecognitionPolicy.error(SpeechErrorCodes.SESSION_BUSY, recording = false))
+        assertEquals(SpeechRecognizer.ERROR_AUDIO, RecognitionPolicy.error(SpeechErrorCodes.MICROPHONE_BUSY, recording = false))
+        assertEquals(SpeechRecognizer.ERROR_AUDIO, RecognitionPolicy.error(SpeechErrorCodes.MICROPHONE_BUSY, recording = true))
         assertEquals(SpeechRecognizer.ERROR_CLIENT, RecognitionPolicy.error(SpeechErrorCodes.INVALID_OPTIONS, recording = false))
         assertEquals(SpeechRecognizer.ERROR_SERVER, RecognitionPolicy.error(SpeechErrorCodes.MODEL_MISSING, recording = false))
         assertEquals(SpeechRecognizer.ERROR_SERVER, RecognitionPolicy.error(SpeechErrorCodes.ENGINE_FAILED, recording = false))

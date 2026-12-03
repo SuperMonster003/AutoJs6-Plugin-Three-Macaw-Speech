@@ -10,6 +10,7 @@ import android.util.Log
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.SpeechException
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.AudioCaptures
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.AudioFiles
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.ForeignRecordings
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.MonoAudio
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.SharedCapture
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.kws.KeywordTokenizer
@@ -83,7 +84,7 @@ internal class SpeechRuntime private constructor(val context: Context) {
     val models: ModelManager = SpeechModels.get(context)
 
     /** The ASR thread: sessions, frames and timers. zh-CN: ASR 线程: 会话, 音频帧与计时. */
-    val asr: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { Thread(it, "MacawAsr").apply { isDaemon = true } }
+    val asr: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { Thread(it, ASR_THREAD).apply { isDaemon = true } }
 
     private val loader: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "MacawEngineLoad").apply { isDaemon = true } }
 
@@ -108,6 +109,12 @@ internal class SpeechRuntime private constructor(val context: Context) {
      * The recording the background holders of [sessions] share (roadmap D190, D228). zh-CN: [sessions] 的后台持有者共用的录音 (路线图 D190, D228).
      */
     val backgroundCapture = SharedCapture { listener, frameSamples -> AudioCaptures.open(listener, null, frameSamples) }
+
+    /**
+     * Whether another app records (roadmap P15.4, D272, D278), for the messages of an occupied microphone and the wake
+     * sessions that yield to other apps. zh-CN: 是否有其他应用在录音 (路线图 P15.4, D272, D278), 供麦克风被占用时的说明与让出给其他应用的唤醒会话使用.
+     */
+    val foreignRecordings = ForeignRecordings(context)
 
     /** The leases of contract version 3 (roadmap P11.2, D203). zh-CN: 契约版本 3 的租约 (路线图 P11.2, D203). */
     val leases = EngineLeases(IdleScheduler.of(idle))
@@ -460,6 +467,9 @@ internal class SpeechRuntime private constructor(val context: Context) {
 
     companion object {
         private const val TAG = "MacawEngines"
+
+        /** The name of the ASR thread. zh-CN: ASR 线程的名称. */
+        const val ASR_THREAD = "MacawAsr"
         const val PINYIN_ASSET = "kws/pinyin.txt"
 
         /** Idle release of loaded engines (roadmap D30). zh-CN: 已加载引擎的空闲释放时间 (路线图 D30). */

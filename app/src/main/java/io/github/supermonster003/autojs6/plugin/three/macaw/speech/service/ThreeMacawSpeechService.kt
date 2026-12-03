@@ -29,6 +29,7 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.WakeSession
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.speaker.AudioTail
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.speaker.SpeakerRules
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentPreferences
 import org.autojs.plugin.common.api.PluginCapabilityKeys
 import org.autojs.plugin.common.api.PluginInfo
 import org.autojs.plugin.speech.api.ISpeechPlugin
@@ -200,7 +201,9 @@ internal class SpeechPluginBinder(
         checks.log("Dictation")
         try {
             val id = runtime.nextId(if (listen.isExternal) "external" else "listen")
-            return DictationBinder(runtime, slot, listener, listen.isExternal, local?.foreground != false, local?.attribution, local?.recording, keep) { events ->
+            // The plugin's own entries map `MICROPHONE_BUSY` to their texts (roadmap D272). zh-CN: 插件自己的入口把 `MICROPHONE_BUSY` 映射为各自的文案 (路线图 D272).
+            val version = if (local != null) SpeechContract.CALL_VERSION_3 else listen.callVersion
+            return DictationBinder(runtime, slot, listener, listen.isExternal, local?.foreground != false, local?.attribution, local?.recording, keep, requestVersion = version) { events ->
                 DictationSession(id, listen, events)
             }.also { it.open(model, warnings) }
         } catch (t: Throwable) {
@@ -285,7 +288,15 @@ internal class SpeechPluginBinder(
         }
         try {
             val id = runtime.nextId(if (resident) "resident" else if (background) "wake-background" else "wake")
-            return WakeBinder(runtime, slot, listener, listen, foreground = !resident, power = power, tail = tail, keep = keep) { events, listenEvents ->
+            // Roadmap D278 / D279: a background session follows the settings switch unless the options say otherwise; a
+            // foreground one yields only when asked; the plugin's own entries never yield.
+            // zh-CN: 路线图 D278 / D279: 后台会话按设置开关, 选项另有指定时按选项; 前台会话只在要求时让出; 插件自己的入口从不让出.
+            val autoYield = !takeover && (wake.autoYield ?: (background && ResidentPreferences(context).read().autoYield))
+            val version = if (takeover) SpeechContract.CALL_VERSION_3 else wake.callVersion
+            return WakeBinder(
+                runtime, slot, listener, listen,
+                foreground = !resident, power = power, tail = tail, keep = keep, requestVersion = version, autoYield = autoYield,
+            ) { events, listenEvents ->
                 WakeSession(id, wake, events, listenEvents, SherpaEngines.DEFAULT_KEYWORD_THRESHOLD)
             }.also { it.open(keywordModel, buffer, listenModel) }
         } catch (t: Throwable) {
@@ -447,6 +458,9 @@ internal class SpeechPluginBinder(
     override fun setResident(config: Bundle?): Bundle = residentCall(config) { residentCalls.set(config) }
 
     override fun setResidentEnabled(request: Bundle?): Bundle = residentCall(request) { residentCalls.setEnabled(request) }
+
+    /** Roadmap P15.4.3 (D277): a script's pause of the resident wake words. zh-CN: 路线图 P15.4.3 (D277): 脚本对常驻唤醒词的暂停. */
+    override fun setResidentPaused(request: Bundle?): Bundle = residentCall(request) { residentCalls.setPaused(request) }
 
     override fun registerResidentObserver(request: Bundle?, observer: ISpeechResidentObserver?): Bundle = residentCall(request) { residentCalls.register(observer) }
 

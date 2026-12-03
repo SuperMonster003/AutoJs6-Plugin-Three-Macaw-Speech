@@ -8,6 +8,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -248,6 +249,9 @@ class ThreeMacawSpeechContractTest {
             assertFalse(resident.getString(SpeechContract.KEY_ERROR_CODE).toString(), resident.containsKey(SpeechContract.KEY_ERROR_CODE))
             assertEquals(SpeechContract.CALL_VERSION_3, resident.getInt(SpeechContract.KEY_CONTRACT_VERSION))
             assertTrue(resident.containsKey(SpeechResultKeys.ENABLED))
+            // Roadmap P15.4.3 / P15.4.4 (D277, D279): the pause of scripts and the switch autoYield.
+            assertTrue(resident.containsKey(SpeechResultKeys.PAUSED))
+            assertTrue(resident.containsKey(SpeechResultKeys.AUTO_YIELD))
             @Suppress("DEPRECATION")
             val rules = requireNotNull(resident.getParcelableArrayList<Bundle>(SpeechResultKeys.RULES))
             rules.forEach { rule ->
@@ -278,6 +282,30 @@ class ThreeMacawSpeechContractTest {
                 assertFalse(off.getBoolean(SpeechResultKeys.STARTED))
                 assertFalse(off.getBoolean(SpeechResultKeys.RESTART_NEEDED))
             }
+
+            // Roadmap P15.4.3 (D277): setResidentPaused (transaction 30) needs a holder and `paused`; a token of this test holds
+            // a pause for a moment and gives it up (in memory only, the switch and the rules stay).
+            // zh-CN: 路线图 P15.4.3 (D277): setResidentPaused (事务 30) 需要 holder 与 `paused`; 本测试的令牌短暂持有暂停后放弃 (只在内存中, 开关与规则不变).
+            val noHolder = requireNotNull(transactBundle(binder, TRANSACTION_SET_RESIDENT_PAUSED, Bundle(request).apply { putBoolean(SpeechOptionKeys.PAUSED, true) }))
+            assertEquals(SpeechErrorCodes.INVALID_OPTIONS, noHolder.getString(SpeechContract.KEY_ERROR_CODE))
+            val token = Binder()
+            val paused = requireNotNull(
+                transactBundle(binder, TRANSACTION_SET_RESIDENT_PAUSED, Bundle(request).apply {
+                    putBoolean(SpeechOptionKeys.PAUSED, true)
+                    putBinder(SpeechOptionKeys.HOLDER, token)
+                }),
+            )
+            assertFalse(paused.containsKey(SpeechContract.KEY_ERROR_CODE))
+            assertTrue(paused.getBoolean(SpeechResultKeys.PAUSED))
+            assertTrue(requireNotNull(transactBundle(binder, TRANSACTION_GET_RESIDENT, request)).getBoolean(SpeechResultKeys.PAUSED))
+            val freed = requireNotNull(
+                transactBundle(binder, TRANSACTION_SET_RESIDENT_PAUSED, Bundle(request).apply {
+                    putBoolean(SpeechOptionKeys.PAUSED, false)
+                    putBinder(SpeechOptionKeys.HOLDER, token)
+                }),
+            )
+            assertFalse(freed.containsKey(SpeechContract.KEY_ERROR_CODE))
+            assertEquals(resident.getBoolean(SpeechResultKeys.PAUSED), freed.getBoolean(SpeechResultKeys.PAUSED))
 
             val unknown = Bundle(request).apply { putString(SpeechOptionKeys.LEASE_ID, "lease-unknown") }
             val released = requireNotNull(transactBundle(binder, TRANSACTION_RELEASE, unknown))
@@ -502,6 +530,10 @@ class ThreeMacawSpeechContractTest {
         const val TRANSACTION_SET_RESIDENT = IBinder.FIRST_CALL_TRANSACTION + 25
         const val TRANSACTION_SET_RESIDENT_ENABLED = IBinder.FIRST_CALL_TRANSACTION + 26
 
+        // Appended before the first release of version 3 by roadmap P15.4.3 (D273), after the two observer calls.
+        // zh-CN: 路线图 P15.4.3 (D273) 在版本 3 首次发布前追加, 位于两个观察者调用之后.
+        const val TRANSACTION_SET_RESIDENT_PAUSED = IBinder.FIRST_CALL_TRANSACTION + 29
+
         val FEATURES = arrayOf(
             SpeechContract.FEATURE_MODELS, SpeechContract.FEATURE_ASR, SpeechContract.FEATURE_ASR_STREAMING, SpeechContract.FEATURE_VAD, SpeechContract.FEATURE_KWS,
             SpeechContract.FEATURE_TTS, SpeechContract.FEATURE_TTS_SYSTEM_ENGINE,
@@ -516,6 +548,8 @@ class ThreeMacawSpeechContractTest {
             SpeechContract.FEATURE_PREPARE, SpeechContract.FEATURE_RESIDENT, SpeechContract.FEATURE_BACKGROUND_WAKE,
             // Roadmap P15.3.3 (D263): the word timestamps of the version 3 features.
             SpeechContract.FEATURE_TIMESTAMPS,
+            // Roadmap P15.4.3 / P15.4.4 (D275, D277 - D279): pause / resume and yielding to other apps.
+            SpeechContract.FEATURE_PAUSE, SpeechContract.FEATURE_AUTO_YIELD,
         )
 
         /** The version 3 features this build declares (roadmap D193). zh-CN: 本构建声明的版本 3 功能 (路线图 D193). */

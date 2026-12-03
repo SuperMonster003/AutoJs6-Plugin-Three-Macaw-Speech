@@ -66,6 +66,7 @@ internal class PackagedSpeechBinder(context: Context) : ISpeechPlugin.Stub(), Au
     override fun getResident(query: Bundle?) = delegate.getResident(query)
     override fun setResident(config: Bundle?) = delegate.setResident(config)
     override fun setResidentEnabled(request: Bundle?) = delegate.setResidentEnabled(request)
+    override fun setResidentPaused(request: Bundle?) = delegate.setResidentPaused(request)
     override fun registerResidentObserver(request: Bundle?, observer: ISpeechResidentObserver?) = delegate.registerResidentObserver(request, observer)
     override fun unregisterResidentObserver(observer: ISpeechResidentObserver?) = delegate.unregisterResidentObserver(observer)
     override fun cancelOperation(opId: Int) = owners.cancel(Binder.getCallingUid(), opId)

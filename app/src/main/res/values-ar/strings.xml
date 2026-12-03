@@ -205,6 +205,7 @@
     <string name="resident_overlay_skip">ليس الآن</string>
     <string name="resident_overlay_title">فتح اللوحة من الخلفية</string>
     <string name="resident_paused">متوقف مؤقتا لأن الجهاز لا يشحن; يستأنف عند توصيل الشاحن</string>
+    <string name="resident_paused_script">أوقفه برنامج نصي مؤقتا; يستأنف عندما يستأنفه البرنامج النصي أو ينتهي</string>
     <string name="resident_resume_text">انقر لاستئناف كلمة التنبيه الدائمة</string>
     <string name="resident_resume_title">كلمة التنبيه الدائمة متوقفة مؤقتا</string>
     <string name="resident_run_text">كلمة التنبيه \"%1$s\": %2$s</string>
@@ -221,11 +222,13 @@
     <string name="resident_stopped_keywords">لا يستطيع النموذج تهجئة إحدى كلمات التنبيه.</string>
     <string name="resident_stopped_microphone">تعذر استخدام الميكروفون.</string>
     <string name="resident_stopped_model">نموذج كلمات التنبيه مفقود أو تعذر تحميله.</string>
+    <string name="resident_stopped_other_app">يستخدم تطبيق آخر الميكروفون.</string>
     <string name="resident_stopped_retry">افتح الإعدادات لإعادة المحاولة.</string>
     <string name="resident_stopped_title">توقفت كلمة التنبيه الدائمة</string>
     <string name="resident_turn_off">إيقاف</string>
     <string name="resident_until">يتوقف تلقائيا عند ⁨%1$s⁩</string>
     <string name="resident_waiting">قل ⁨%1$s⁩ لفتح لوحة الإملاء</string>
+    <string name="resident_yielded">تم التخلي عن الميكروفون لتطبيق آخر يسجل; يستأنف عندما يتوقف</string>
     <string name="settings_about">حول</string>
     <string name="settings_appearance">المظهر</string>
     <string name="settings_asr_model">نموذج التعرف الافتراضي</string>
@@ -297,6 +300,8 @@
     <string name="settings_resident_action_notify">إشعار فقط</string>
     <string name="settings_resident_action_open">فتح لوحة الإملاء</string>
     <string name="settings_resident_action_script">تشغيل نص برمجي</string>
+    <string name="settings_resident_auto_yield">التخلي عن الميكروفون عندما يسجل تطبيق آخر</string>
+    <string name="settings_resident_auto_yield_summary">أثناء تسجيل تطبيق آخر, مثل الإدخال الصوتي للوحة المفاتيح أو مسجل الصوت, يتوقف الاستماع إلى كلمة التنبيه مؤقتا, بما في ذلك البرامج النصية العاملة في الخلفية, ويستأنف بعد نحو ثانيتين من توقفه</string>
     <string name="settings_resident_broadcast_all">إرسال البث إلى التطبيقات الأخرى أيضا</string>
     <string name="settings_resident_broadcast_all_summary">لا يصل \"إرسال بث\" افتراضيا إلا إلى AutoJs6. عند التشغيل يمكن لأي تطبيق استقباله أيضا, بما فيه كلمة التنبيه</string>
     <string name="settings_resident_charging">الاستماع أثناء الشحن فقط</string>
@@ -468,6 +473,7 @@
     <string name="tryout_loading">جارٍ تحميل النموذج</string>
     <string name="tryout_microphone_body">يسجل الإملاء وكلمات التنبيه الصوت عبر ميكروفون ⁨3-Macaw Speech⁩.</string>
     <string name="tryout_microphone_busy">الميكروفون مستخدم في جلسة أخرى</string>
+    <string name="tryout_microphone_other_app">الميكروفون مستخدم في تطبيق آخر</string>
     <string name="tryout_microphone_title">يلزم إذن الميكروفون</string>
     <string name="tryout_model">النموذج</string>
     <string name="tryout_no_model_body">يمكن تنزيل النماذج من الشاشة الرئيسية.</string>
@@ -565,6 +571,8 @@
     <string name="voice_input_no_model_body">نزّل نموذج تعرف من الشاشة الرئيسية لـ ⁨3-Macaw Speech⁩ ثم أعد المحاولة.</string>
     <string name="voice_input_no_model_title">لا يوجد نموذج تعرف مثبت</string>
     <string name="voice_input_open_settings">فتح إعدادات التطبيق</string>
+    <string name="voice_input_other_app_body">يستخدم تطبيق آخر الميكروفون, مثل مسجل صوت أو مكالمة, لذا لا يسمعك الإملاء. أعد المحاولة بعد انتهائه.</string>
+    <string name="voice_input_other_app_title">تطبيق آخر يسجل الآن</string>
     <string name="voice_input_recognizing">جارٍ التعرف</string>
     <string name="voice_input_speak_now">تحدث الآن</string>
     <string name="voice_input_stop">إيقاف</string>

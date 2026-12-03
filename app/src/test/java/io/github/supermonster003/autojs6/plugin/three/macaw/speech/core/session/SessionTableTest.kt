@@ -14,9 +14,10 @@ import org.junit.Test
  * holder, a takeover only from a holder that yields, at most one takeover, the holder resumed when the takeover ends,
  * and external sessions counted per uid. Roadmap D190 / D229: background holders in one queue, all paused by any
  * microphone session and resumed in queue order, a `thenListen` round as the microphone holder, the pause reasons.
+ * Roadmap D275 / D278: a held holder lends the microphone to any reservation.
  * zh-CN: 会话准入 (路线图 D16) 与插件自己入口对唤醒会话的接管 (D57): 只有一个麦克风持有者, 只能从愿意让出的持有者手中接管, 同时至多一个接管, 接管结束时
  * 恢复持有者, 外部会话按 uid 计数. 路线图 D190 / D229: 后台持有者排成一个队列, 任何麦克风会话都让它们全部暂停并按队列顺序恢复, `thenListen` 轮次作为
- * 麦克风持有者, 以及暂停原因.
+ * 麦克风持有者, 以及暂停原因. 路线图 D275 / D278: 保持暂停的持有者把麦克风借给任何预留.
  */
 class SessionTableTest {
 
@@ -105,6 +106,35 @@ class SessionTableTest {
         table.release(taker)
         table.release(holder)
         assertFalse(table.microphoneInUse)
+    }
+
+    @Test
+    fun `a held holder lends the microphone to any reservation and stays held after it`() {
+        // Roadmap D275 / D278: a wake session the script paused, or that yields to another app, never answers SESSION_BUSY.
+        val log = ArrayList<String>()
+        val background = FakeWake(name = "background", log = log)
+        val slot = table.reserve(5, microphone = true, background = true)
+        table.yieldable(slot, background)
+        val wake = FakeWake(name = "wake", log = log)
+        val holder = table.reserve(10, microphone = true, reason = SessionTable.REASON_WAKE)
+        table.yieldable(holder, wake)
+        assertBusy { table.reserve(20, microphone = true) }
+        table.setHeld(holder, true)
+        val listen = table.reserve(20, microphone = true)
+        assertTrue("an ordinary listen takes the held holder over", listen.takeover)
+        assertBusy("still one taker at a time") { table.reserve(30, microphone = true) }
+        table.release(listen)
+        assertTrue(holder.held)
+        table.release(table.reserve(21, microphone = true))
+        table.setHeld(holder, false)
+        assertBusy { table.reserve(22, microphone = true) }
+        table.release(holder)
+        assertEquals(
+            "Q203 (a): the background holder stays paused behind the held holder",
+            listOf("background paused", "wake paused", "wake resumed", "wake paused", "wake resumed", "background resumed"),
+            log,
+        )
+        table.release(slot)
     }
 
     @Test

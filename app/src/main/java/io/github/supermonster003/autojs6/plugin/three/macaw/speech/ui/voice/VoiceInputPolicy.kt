@@ -21,8 +21,11 @@ internal data class VoiceInputRequest(
     val biasing: List<String> = emptyList(),
 )
 
-/** Why the sheet shows guidance instead of listening (roadmap D47). zh-CN: 弹层显示引导而非收音的原因 (路线图 D47). */
-internal enum class VoiceInputProblemKind { MICROPHONE, NO_MODEL, BUSY, FAILED }
+/**
+ * Why the sheet shows guidance instead of listening (roadmap D47); [OTHER_APP] is another app recording (roadmap P15.4.2, D272).
+ * zh-CN: 弹层显示引导而非收音的原因 (路线图 D47); [OTHER_APP] 为别的应用正在录音 (路线图 P15.4.2, D272).
+ */
+internal enum class VoiceInputProblemKind { MICROPHONE, NO_MODEL, BUSY, OTHER_APP, FAILED }
 
 /**
  * A problem of the sheet: [code] is the contract error code, [recording] tells whether the microphone was already
@@ -140,6 +143,7 @@ internal object VoiceInputPolicy {
             SpeechErrorCodes.PERMISSION_DENIED -> VoiceInputProblemKind.MICROPHONE
             SpeechErrorCodes.MODEL_MISSING -> VoiceInputProblemKind.NO_MODEL
             SpeechErrorCodes.SESSION_BUSY -> VoiceInputProblemKind.BUSY
+            SpeechErrorCodes.MICROPHONE_BUSY -> VoiceInputProblemKind.OTHER_APP
             else -> VoiceInputProblemKind.FAILED
         }
         return VoiceInputProblem(kind, known, recording)
@@ -172,9 +176,9 @@ internal object VoiceInputPolicy {
 
     /**
      * D47: the activity result: the text is `RESULT_OK`, a cancellation `RESULT_CANCELED`, no speech `RESULT_NO_MATCH`;
-     * the microphone permission, a busy microphone and a failure while recording are audio errors, a missing model and
+     * the microphone permission, a busy microphone (also by another app) and a failure while recording are audio errors, a missing model and
      * every failure before the microphone ran are the recognizer's (`RESULT_SERVER_ERROR`).
-     * zh-CN: D47: Activity 结果: 有文字为 `RESULT_OK`, 取消为 `RESULT_CANCELED`, 无语音为 `RESULT_NO_MATCH`; 麦克风权限, 麦克风被占用与录音中的失败为
+     * zh-CN: D47: Activity 结果: 有文字为 `RESULT_OK`, 取消为 `RESULT_CANCELED`, 无语音为 `RESULT_NO_MATCH`; 麦克风权限, 麦克风被占用 (含被别的应用占用) 与录音中的失败为
      * 音频错误, 缺模型以及麦克风运行之前的失败都属于识别器 (`RESULT_SERVER_ERROR`).
      */
     fun resultCode(outcome: VoiceInputOutcome): Int = when (outcome) {
@@ -182,7 +186,7 @@ internal object VoiceInputPolicy {
         VoiceInputOutcome.Cancelled -> Activity.RESULT_CANCELED
         VoiceInputOutcome.NoMatch -> RecognizerIntent.RESULT_NO_MATCH
         is VoiceInputOutcome.Failed -> when (outcome.problem.kind) {
-            VoiceInputProblemKind.MICROPHONE, VoiceInputProblemKind.BUSY -> RecognizerIntent.RESULT_AUDIO_ERROR
+            VoiceInputProblemKind.MICROPHONE, VoiceInputProblemKind.BUSY, VoiceInputProblemKind.OTHER_APP -> RecognizerIntent.RESULT_AUDIO_ERROR
             VoiceInputProblemKind.NO_MODEL -> RecognizerIntent.RESULT_SERVER_ERROR
             VoiceInputProblemKind.FAILED -> if (outcome.problem.recording) RecognizerIntent.RESULT_AUDIO_ERROR else RecognizerIntent.RESULT_SERVER_ERROR
         }

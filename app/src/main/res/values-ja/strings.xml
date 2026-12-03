@@ -205,6 +205,7 @@
     <string name="resident_overlay_skip">今はしない</string>
     <string name="resident_overlay_title">バックグラウンドからパネルを開く</string>
     <string name="resident_paused">充電していないため一時停止中; 電源につなぐと再開します</string>
+    <string name="resident_paused_script">スクリプトにより一時停止中; スクリプトが再開するか終了すると再開します</string>
     <string name="resident_resume_text">タップして常時ウェイクワードを再開</string>
     <string name="resident_resume_title">常時ウェイクワードを一時停止しました</string>
     <string name="resident_run_text">ウェイクワード \"%1$s\": %2$s</string>
@@ -221,11 +222,13 @@
     <string name="resident_stopped_keywords">ウェイクワードのモデルが綴れないウェイクワードがあります.</string>
     <string name="resident_stopped_microphone">マイクを使用できませんでした.</string>
     <string name="resident_stopped_model">ウェイクワードのモデルがないか, 読み込めませんでした.</string>
+    <string name="resident_stopped_other_app">ほかのアプリがマイクを使用しています.</string>
     <string name="resident_stopped_retry">設定を開くと再試行します.</string>
     <string name="resident_stopped_title">常時ウェイクワードが停止しました</string>
     <string name="resident_turn_off">オフにする</string>
     <string name="resident_until">%1$s に自動でオフ</string>
     <string name="resident_waiting">%1$s と言うと音声入力パネルを開きます</string>
+    <string name="resident_yielded">ほかのアプリが録音中のためマイクを譲りました; 録音が終わると再開します</string>
     <string name="settings_about">アプリについて</string>
     <string name="settings_appearance">外観</string>
     <string name="settings_asr_model">デフォルトの認識モデル</string>
@@ -297,6 +300,8 @@
     <string name="settings_resident_action_notify">通知のみ</string>
     <string name="settings_resident_action_open">音声入力パネルを開く</string>
     <string name="settings_resident_action_script">スクリプトを実行</string>
+    <string name="settings_resident_auto_yield">ほかのアプリの録音中はマイクを譲る</string>
+    <string name="settings_resident_auto_yield_summary">ほかのアプリ (キーボードの音声入力, 録音アプリなど) が録音している間はウェイクワードの待ち受けを一時停止し (バックグラウンドのスクリプトの待ち受けも含む), 録音が終わって約 2 秒後に再開します</string>
     <string name="settings_resident_broadcast_all">ほかのアプリにもブロードキャスト</string>
     <string name="settings_resident_broadcast_all_summary">\"ブロードキャストを送信\" は既定では AutoJs6 にだけ送ります. オンにすると, どのアプリもウェイクワードを含めて受け取れるようになります</string>
     <string name="settings_resident_charging">充電中のみ待ち受け</string>
@@ -468,6 +473,7 @@
     <string name="tryout_loading">モデルを読み込んでいます</string>
     <string name="tryout_microphone_body">音声入力とウェイクワードは 3-Macaw Speech のマイクで録音します.</string>
     <string name="tryout_microphone_busy">マイクは別のセッションで使用中です</string>
+    <string name="tryout_microphone_other_app">マイクはほかのアプリで使用中です</string>
     <string name="tryout_microphone_title">マイクの権限が必要です</string>
     <string name="tryout_model">モデル</string>
     <string name="tryout_no_model_body">モデルはホーム画面でダウンロードできます.</string>
@@ -565,6 +571,8 @@
     <string name="voice_input_no_model_body">3-Macaw Speech のホーム画面で認識モデルをダウンロードしてから, もう一度試してください.</string>
     <string name="voice_input_no_model_title">認識モデルがインストールされていません</string>
     <string name="voice_input_open_settings">アプリの設定を開く</string>
+    <string name="voice_input_other_app_body">ほかのアプリ (録音アプリや通話など) がマイクを使用しているため, 音声入力に声が届きません. 終わってから, もう一度試してください.</string>
+    <string name="voice_input_other_app_title">ほかのアプリが録音中です</string>
     <string name="voice_input_recognizing">認識しています</string>
     <string name="voice_input_speak_now">話してください</string>
     <string name="voice_input_stop">停止</string>

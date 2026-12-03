@@ -205,6 +205,7 @@
     <string name="resident_overlay_skip">不用了</string>
     <string name="resident_overlay_title">从后台打开弹层</string>
     <string name="resident_paused">未在充电, 已暂停; 接上电源后继续</string>
+    <string name="resident_paused_script">已被脚本暂停; 脚本恢复或结束后继续</string>
     <string name="resident_resume_text">点此恢复常驻唤醒</string>
     <string name="resident_resume_title">常驻唤醒已暂停</string>
     <string name="resident_run_text">唤醒词 \"%1$s\": %2$s</string>
@@ -221,11 +222,13 @@
     <string name="resident_stopped_keywords">唤醒词模型无法拼写其中一个唤醒词.</string>
     <string name="resident_stopped_microphone">无法使用麦克风.</string>
     <string name="resident_stopped_model">唤醒词模型缺失或加载失败.</string>
+    <string name="resident_stopped_other_app">别的应用正在使用麦克风.</string>
     <string name="resident_stopped_retry">打开设置即可重试.</string>
     <string name="resident_stopped_title">常驻唤醒已停止</string>
     <string name="resident_turn_off">关闭</string>
     <string name="resident_until">%1$s 自动关闭</string>
     <string name="resident_waiting">说出 %1$s 即打开听写弹层</string>
+    <string name="resident_yielded">别的应用正在录音, 已让出麦克风; 对方停止后继续</string>
     <string name="settings_about">关于</string>
     <string name="settings_appearance">外观</string>
     <string name="settings_asr_model">默认识别模型</string>
@@ -297,6 +300,8 @@
     <string name="settings_resident_action_notify">只通知</string>
     <string name="settings_resident_action_open">打开听写弹层</string>
     <string name="settings_resident_action_script">运行脚本</string>
+    <string name="settings_resident_auto_yield">别的应用录音时让出麦克风</string>
+    <string name="settings_resident_auto_yield_summary">别的应用 (例如输入法的语音输入, 录音机) 录音时, 暂停监听唤醒词 (包括脚本在后台的唤醒词监听), 对方停止约 2 秒后继续</string>
     <string name="settings_resident_broadcast_all">广播也发给其他应用</string>
     <string name="settings_resident_broadcast_all_summary">\"发系统广播\" 默认只发给 AutoJs6. 打开后任何应用都可能收到, 包括其中的唤醒词</string>
     <string name="settings_resident_charging">只在充电时监听</string>
@@ -468,6 +473,7 @@
     <string name="tryout_loading">正在加载模型</string>
     <string name="tryout_microphone_body">听写与唤醒词使用 3-Macaw Speech 的麦克风录音.</string>
     <string name="tryout_microphone_busy">麦克风正被其他会话占用</string>
+    <string name="tryout_microphone_other_app">麦克风正被别的应用占用</string>
     <string name="tryout_microphone_title">需要麦克风权限</string>
     <string name="tryout_model">模型</string>
     <string name="tryout_no_model_body">可在首页下载模型.</string>
@@ -565,6 +571,8 @@
     <string name="voice_input_no_model_body">请先在 3-Macaw Speech 首页下载一个识别模型, 然后再试.</string>
     <string name="voice_input_no_model_title">未安装识别模型</string>
     <string name="voice_input_open_settings">打开应用设置</string>
+    <string name="voice_input_other_app_body">别的应用 (例如录音机或通话) 正在使用麦克风, 这时听写收不到声音. 待其停止后再试.</string>
+    <string name="voice_input_other_app_title">别的应用正在录音</string>
     <string name="voice_input_recognizing">正在识别</string>
     <string name="voice_input_speak_now">请说话</string>
     <string name="voice_input_stop">停止</string>

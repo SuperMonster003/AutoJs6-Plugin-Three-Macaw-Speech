@@ -21,7 +21,7 @@ internal object SpeechToolErrors {
 
     fun code(speechCode: String, input: Boolean = false): String = when (speechCode) {
         SpeechErrorCodes.PERMISSION_DENIED, SpeechErrorCodes.MODEL_MISSING, SpeechErrorCodes.MODEL_LICENSE_NOT_ACCEPTED -> PluginToolErrorCodes.NOT_READY
-        SpeechErrorCodes.SESSION_BUSY -> PluginToolErrorCodes.BUSY
+        SpeechErrorCodes.SESSION_BUSY, SpeechErrorCodes.MICROPHONE_BUSY -> PluginToolErrorCodes.BUSY
         SpeechErrorCodes.INVALID_OPTIONS, SpeechErrorCodes.SPEAKER_NOT_FOUND -> PluginToolErrorCodes.INVALID_ARGUMENTS
         SpeechErrorCodes.UNSUPPORTED_FORMAT, SpeechErrorCodes.IO_FAILED, SpeechErrorCodes.AUDIO_TOO_SHORT -> if (input) PluginToolErrorCodes.INPUT_UNREADABLE else PluginToolErrorCodes.FAILED
         SpeechErrorCodes.LIMIT_EXCEEDED -> PluginToolErrorCodes.LIMIT_EXCEEDED

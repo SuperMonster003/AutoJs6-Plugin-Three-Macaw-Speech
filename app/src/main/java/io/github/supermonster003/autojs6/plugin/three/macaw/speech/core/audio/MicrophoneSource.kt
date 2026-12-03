@@ -84,17 +84,23 @@ class MicrophoneSource(
         } catch (e: RuntimeException) {
             throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "AudioRecord could not be created: ${e.message}", e)
         }
+        // Known as the plugin's own before it records, so the watcher of other apps never counts it (roadmap D278).
+        val sessionId = recorder.audioSessionId
+        OwnRecordings.add(sessionId)
         if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+            OwnRecordings.remove(sessionId)
             recorder.release()
             throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "AudioRecord did not initialize; another app may hold the microphone")
         }
         try {
             recorder.startRecording()
         } catch (e: RuntimeException) {
+            OwnRecordings.remove(sessionId)
             recorder.release()
             throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "AudioRecord could not start: ${e.message}", e)
         }
         if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+            OwnRecordings.remove(sessionId)
             recorder.release()
             throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "AudioRecord did not start recording; another app may hold the microphone")
         }
@@ -126,6 +132,9 @@ class MicrophoneSource(
         var heard = false
         var zeroSamples = 0L
         var silenced = false
+        // The last answer of isClientSilenced, kept until the next check: before roadmap D272 a frame that was not all
+        // zeros turned the silenced state back between two checks.
+        var clientSilenced = false
         var lastCheck = SystemClock.elapsedRealtime()
         try {
             while (running) {
@@ -148,12 +157,12 @@ class MicrophoneSource(
                     heard = true
                     Log.i(TAG, "First sound ${SystemClock.elapsedRealtime() - started} ms after the recording started")
                 }
-                var nowSilenced = zeroSamples >= SILENCE_SAMPLES
                 val now = SystemClock.elapsedRealtime()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && now - lastCheck >= CHECK_MILLIS) {
                     lastCheck = now
-                    if (recorder.activeRecordingConfiguration?.isClientSilenced == true) nowSilenced = true
+                    clientSilenced = recorder.activeRecordingConfiguration?.isClientSilenced == true
                 }
+                val nowSilenced = zeroSamples >= SILENCE_SAMPLES || clientSilenced
                 if (nowSilenced != silenced) {
                     silenced = nowSilenced
                     listener.onSilenced(silenced)
@@ -166,6 +175,7 @@ class MicrophoneSource(
             running = false
             synchronized(this) {
                 runCatching { recorder.stop() }
+                OwnRecordings.remove(recorder.audioSessionId)
                 recorder.release()
                 record = null
             }

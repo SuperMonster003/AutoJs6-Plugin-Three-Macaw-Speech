@@ -563,6 +563,7 @@ class TryoutActivity : StandaloneActivity() {
     /** The microphone and engine failures read differently here than on the model screens. zh-CN: 麦克风与引擎错误在此另有说法. */
     private fun problemText(code: String): Int = when (code) {
         SpeechErrorCodes.SESSION_BUSY -> R.string.tryout_microphone_busy
+        SpeechErrorCodes.MICROPHONE_BUSY -> R.string.tryout_microphone_other_app
         SpeechErrorCodes.ENGINE_FAILED, SpeechErrorCodes.INTERNAL -> R.string.tryout_engine_failed
         else -> HomeTexts.error(code, insufficientSpace = false)
     }

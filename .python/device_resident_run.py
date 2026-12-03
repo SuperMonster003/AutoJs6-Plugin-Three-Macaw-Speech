@@ -45,6 +45,10 @@ Roadmap P11.3.5 (D188): `--keywords <n>` listens for n wake words (1 to 10) in `
 first, then other words of KeywordSpottingDeviceTest) and `battery` (the two default words, then the debug switch's list);
 the defaults come back at the end.
 
+Roadmap P15.4.4 (D279): `battery --auto-yield on|off` sets the switch "yield the microphone when another app records"
+for the measured period (on by default; on registers the recording callback, so on against off is the idle cost of
+yielding); it is on again at the end.
+
 `background` and `battery` switch through the debug build's ResidentDebugActivity (adb only, DUMP permission), because an
 instrumented process keeps a foreground state of its own; nothing is tapped.
 
@@ -75,7 +79,7 @@ SERVICE = f"{PACKAGE}/.resident.ResidentWakeService"
 SCREENS = Path(__file__).resolve().parents[1] / ".bak" / "visual" / "1.2.0"
 # The defaults of the options that `background` and `battery` change (D77, D69, D123), and no measured variant.
 DEFAULT_OPTIONS = ("--ez", "chargingOnly", "false", "--ez", "readAloud", "true", "--es", "duration", "always", "--ez", "powerSaving", "true",
-                   "--es", "power", "setting")
+                   "--es", "power", "setting", "--ez", "autoYield", "true")
 POWER_VARIANTS = ("off", "gate", "vad", "step", "both")
 
 
@@ -364,7 +368,7 @@ def estimated_mah(serial):
     return float(match.group(1)) if match else None
 
 
-def battery_period(serial, minutes, resident_on, power=None, power_saving=None, keywords=None):
+def battery_period(serial, minutes, resident_on, power=None, power_saving=None, keywords=None, auto_yield=None):
     """
     One screen-off period on battery as batterystats sees it (`dumpsys battery unplug`); answers (mAh, CPU seconds). On:
     "only while charging" off, or the unplug pauses the session, and no time limit; [power] a measured variant of P8.1.1
@@ -377,6 +381,8 @@ def battery_period(serial, minutes, resident_on, power=None, power_saving=None, 
             extras += ["--ez", "powerSaving", "true" if power_saving == "on" else "false"]
         if keywords:
             extras += ["--ei", "keywordCount", str(keywords)]
+        if auto_yield:
+            extras += ["--ez", "autoYield", "true" if auto_yield == "on" else "false"]
         debug_switch(serial, "--es", "resident", "on", "--ez", "chargingOnly", "false", "--es", "duration", "always", *extras)
         time.sleep(10)
         if service_state(serial) != (True, True):
@@ -408,19 +414,20 @@ def battery_period(serial, minutes, resident_on, power=None, power_saving=None, 
         print(f"    busiest threads: {busiest(threads, threads_after)}")
     if resident_on:
         mode, gate = power_lines(serial, since)
-        print(f"    power {power or 'setting'}: {mode}" + (f"; {gate}" if gate else "") + f"; wake words {keywords or 'unchanged'}")
+        print(f"    power {power or 'setting'}: {mode}" + (f"; {gate}" if gate else "") + f"; wake words {keywords or 'unchanged'}"
+              f"; auto yield {auto_yield or 'unchanged'}")
     if resident_on and live is not False:
         print(f"{label(serial)}: battery FAIL: the resident wake word did not record to the end")
         return None
     return mah, used
 
 
-def battery(serial, minutes, on_only=False, power=None, power_saving=None, keywords=None):
+def battery(serial, minutes, on_only=False, power=None, power_saving=None, keywords=None, auto_yield=None):
     """D73 / P7.4.8: off first (the baseline), then on; the switch goes off and the options back to their defaults at the end."""
     adb(serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP", check=False)
     try:
         off = None if on_only else battery_period(serial, minutes, False)
-        on = battery_period(serial, minutes, True, power, power_saving, keywords)
+        on = battery_period(serial, minutes, True, power, power_saving, keywords, auto_yield)
     finally:
         debug_switch(serial, "--es", "resident", "off", *DEFAULT_OPTIONS, *(("--ei", "keywordCount", "2") if keywords else ()))
         adb(serial, "shell", "dumpsys", "battery", "reset", check=False)
@@ -432,7 +439,8 @@ def battery(serial, minutes, on_only=False, power=None, power_saving=None, keywo
 def options_of(argv):
     """--power / --power-saving / --hit-rate (roadmap P8.1) and the remaining positional arguments, or None when invalid."""
     options, rest = {}, []
-    names = {"--power": "power", "--power-saving": "power_saving", "--hit-rate": "hit_rate", "--keywords": "keywords"}
+    names = {"--power": "power", "--power-saving": "power_saving", "--hit-rate": "hit_rate", "--keywords": "keywords",
+             "--auto-yield": "auto_yield"}
     items = iter(argv)
     for item in items:
         if item in names:
@@ -440,6 +448,7 @@ def options_of(argv):
         else:
             rest.append(item)
     if options.get("power") not in (None, *POWER_VARIANTS) or options.get("power_saving") not in (None, "on", "off") \
+            or options.get("auto_yield") not in (None, "on", "off") \
             or not (options.get("hit_rate") or "1").isdigit() or not 1 <= int(options.get("keywords") or "1") <= 10:
         return None, rest
     return options, rest
@@ -457,7 +466,7 @@ def main(argv):
         return 0 if gate(serial, int(argv[2]) if len(argv) > 2 else 3) else 1
     if action == "battery":
         return 0 if battery(serial, int(argv[2]) if len(argv) > 2 else 30, "on" in argv[3:], options.get("power"), options.get("power_saving"),
-                            options.get("keywords")) else 1
+                            options.get("keywords"), options.get("auto_yield")) else 1
     if action == "phone":
         return 0 if phone(serial, options) else 1
     return 0 if {"avd": avd, "stove": stove, "background": background}[action](serial) else 1

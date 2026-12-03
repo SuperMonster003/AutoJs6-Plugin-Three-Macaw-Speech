@@ -3,6 +3,7 @@ package io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.AudioInput
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.WavReader
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.WavReaderTest
+import org.autojs.plugin.speech.api.SpeechContract
 import org.autojs.plugin.speech.api.SpeechErrorCodes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -102,6 +103,47 @@ class WakeSessionTest {
         session.finish()
         assertEquals("wake-end:stopped", wakeEvents.log.last())
         assertTrue(!session.yieldToTakeover())
+    }
+
+    @Test
+    fun `holds and the table pause are apart and the session records only without both`() {
+        // Roadmap D275 / D276: a script pause outlives a takeover; an app hold beside it; only the last lift restarts.
+        val (session, keywords) = wake(hits = mutableListOf(8000L to 0))
+        assertTrue(session.hold(SpeechContract.PAUSE_REASON_SCRIPT))
+        assertTrue(session.suspended && session.held)
+        assertTrue(session.yieldToTakeover())
+        assertTrue("still held after the takeover", !session.resumeAfterTakeover())
+        assertTrue(session.suspended)
+        assertTrue(session.hold(SpeechContract.PAUSE_REASON_APP))
+        assertEquals(listOf(SpeechContract.PAUSE_REASON_SCRIPT, SpeechContract.PAUSE_REASON_APP), session.holdReasons)
+        assertTrue("the app hold remains", !session.release(SpeechContract.PAUSE_REASON_SCRIPT))
+        assertTrue("a hold that is not there changes nothing", !session.release(SpeechContract.PAUSE_REASON_SCRIPT))
+        repeat(30) { session.accept(Audio.silence(100)) }
+        assertEquals("nothing heard while held", 0L, keywords.position)
+        assertEquals(0, keywords.restarts)
+        assertTrue(session.release(SpeechContract.PAUSE_REASON_APP))
+        assertTrue(!session.suspended && !session.held)
+        assertEquals("a fresh stream once recording again", 1, keywords.restarts)
+        repeat(90) { session.accept(Audio.silence(100)) }
+        assertEquals(listOf("wake-ready:kws.m", "wake:alpha:0.25"), wakeEvents.log)
+        session.finish()
+        assertTrue("no hold after the end", !session.hold(SpeechContract.PAUSE_REASON_SCRIPT))
+    }
+
+    @Test
+    fun `a hold waits for the takeover to end and a round refuses holds`() {
+        val (session, keywords) = wake(hits = mutableListOf(8000L to 0))
+        assertTrue(session.yieldToTakeover())
+        assertTrue(session.hold(SpeechContract.PAUSE_REASON_APP))
+        assertTrue("the app hold is lifted but the takeover still runs", !session.release(SpeechContract.PAUSE_REASON_APP))
+        assertTrue(session.suspended)
+        assertTrue(session.resumeAfterTakeover())
+        assertEquals(1, keywords.restarts)
+        val (listening, _) = wake(ListenOptions(), mutableListOf(1600L to 0))
+        listening.accept(Audio.silence(100))
+        assertTrue("the thenListen round refuses a hold", !listening.hold(SpeechContract.PAUSE_REASON_APP))
+        listening.finishRound(discard = false)
+        assertTrue(listening.hold(SpeechContract.PAUSE_REASON_SCRIPT))
     }
 
     @Test

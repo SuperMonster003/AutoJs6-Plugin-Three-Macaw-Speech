@@ -120,6 +120,7 @@ class VoiceInputPolicyTest {
         assertEquals(VoiceInputProblemKind.MICROPHONE, VoiceInputPolicy.problem(SpeechErrorCodes.PERMISSION_DENIED, false).kind)
         assertEquals(VoiceInputProblemKind.NO_MODEL, VoiceInputPolicy.problem(SpeechErrorCodes.MODEL_MISSING, false).kind)
         assertEquals(VoiceInputProblemKind.BUSY, VoiceInputPolicy.problem(SpeechErrorCodes.SESSION_BUSY, false).kind)
+        assertEquals(VoiceInputProblemKind.OTHER_APP, VoiceInputPolicy.problem(SpeechErrorCodes.MICROPHONE_BUSY, false).kind)
         assertEquals(VoiceInputProblemKind.FAILED, VoiceInputPolicy.problem(SpeechErrorCodes.ENGINE_FAILED, false).kind)
         assertEquals(SpeechErrorCodes.INTERNAL, VoiceInputPolicy.problem(null, false).code)
 
@@ -129,6 +130,7 @@ class VoiceInputPolicyTest {
         assertEquals(RecognizerIntent.RESULT_NO_MATCH, VoiceInputPolicy.resultCode(VoiceInputOutcome.NoMatch))
         assertEquals(RecognizerIntent.RESULT_AUDIO_ERROR, code(SpeechErrorCodes.PERMISSION_DENIED))
         assertEquals(RecognizerIntent.RESULT_AUDIO_ERROR, code(SpeechErrorCodes.SESSION_BUSY))
+        assertEquals(RecognizerIntent.RESULT_AUDIO_ERROR, code(SpeechErrorCodes.MICROPHONE_BUSY))
         assertEquals(RecognizerIntent.RESULT_SERVER_ERROR, code(SpeechErrorCodes.MODEL_MISSING))
         assertEquals("loading failed before the microphone ran", RecognizerIntent.RESULT_SERVER_ERROR, code(SpeechErrorCodes.ENGINE_FAILED))
         assertEquals("recording failed", RecognizerIntent.RESULT_AUDIO_ERROR, code(SpeechErrorCodes.ENGINE_FAILED, recording = true))

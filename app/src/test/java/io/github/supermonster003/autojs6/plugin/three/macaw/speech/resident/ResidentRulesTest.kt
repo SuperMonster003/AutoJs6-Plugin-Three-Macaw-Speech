@@ -64,6 +64,9 @@ class ResidentRulesTest {
         assertFalse(defaults.reopensFor(defaults))
         assertFalse(defaults.reopensFor(defaults.copy(chargingOnly = true)))
         assertFalse(defaults.reopensFor(defaults.copy(readAloud = false)))
+        // Roadmap D279: yielding to other apps is on by default and reopens the wake session with the other option.
+        assertTrue(defaults.autoYield)
+        assertTrue(defaults.reopensFor(defaults.copy(autoYield = false)))
         assertFalse(defaults.reopensFor(defaults.withDuration(ListeningDuration.MINUTES_10, enabled = true, now = NOW)))
     }
 
@@ -165,6 +168,7 @@ class ResidentRulesTest {
         assertEquals(ResidentStop.KEYWORDS, ResidentStop.of(SpeechErrorCodes.INVALID_OPTIONS))
         assertEquals(ResidentStop.ENDED, ResidentStop.of(null))
         assertEquals(ResidentStop.ENDED, ResidentStop.of(SpeechErrorCodes.SESSION_BUSY))
+        assertEquals("roadmap D272", ResidentStop.OTHER_APP, ResidentStop.of(SpeechErrorCodes.MICROPHONE_BUSY))
     }
 
     @Test

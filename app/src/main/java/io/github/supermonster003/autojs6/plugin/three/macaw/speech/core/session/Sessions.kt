@@ -233,16 +233,32 @@ class WakeSession(
     private var lastHit: Long? = null
     private val texts = ArrayList<String>()
 
-    /** Guards [round] and [suspended] against a takeover from another thread (roadmap D57). zh-CN: 防止其他线程的接管与之竞争. */
+    /** Guards [round], the pauses and [suspended] against a takeover from another thread (roadmap D57). zh-CN: 防止其他线程的接管与之竞争. */
     private val gate = Any()
 
+    /** Paused by the session table: a takeover or a microphone session (roadmap D57, D190). zh-CN: 被会话表暂停: 接管或麦克风会话 (路线图 D57, D190). */
+    private var arbitrated = false
+
     /**
-     * Silenced by a takeover (roadmap D57): no audio is spotted, no event is sent, the session stays open.
-     * zh-CN: 被接管而静默 (路线图 D57): 不检测音频, 不发事件, 会话保持打开.
+     * The holds of roadmap D275 / D278, apart from the table: `script` (`pause()`) and `app` (another app records). The
+     * session records only without a table pause and without a hold.
+     * zh-CN: 路线图 D275 / D278 的保持, 与会话表分开: `script` (`pause()`) 与 `app` (其他应用在录音). 既没有会话表的暂停也没有保持时会话才录音.
+     */
+    private val holds = LinkedHashSet<String>()
+
+    /**
+     * Silenced by the table or a hold (roadmap D57, D275): no audio is spotted, no event is sent, the session stays open.
+     * zh-CN: 被会话表或保持静默 (路线图 D57, D275): 不检测音频, 不发事件, 会话保持打开.
      */
     @Volatile
     var suspended: Boolean = false
         private set
+
+    /** Some hold of D275 / D278 pauses the session. zh-CN: 有 D275 / D278 的保持在暂停本会话. */
+    val held: Boolean get() = synchronized(gate) { holds.isNotEmpty() }
+
+    /** The holds in the order they came. zh-CN: 按到来顺序列出的保持. */
+    val holdReasons: List<String> get() = synchronized(gate) { holds.toList() }
 
     val isEnded: Boolean get() = state == SessionState.ENDED
 
@@ -307,21 +323,49 @@ class WakeSession(
      */
     fun yieldToTakeover(): Boolean = synchronized(gate) {
         if (state == SessionState.ENDED || round != null) return false
+        arbitrated = true
         suspended = true
         true
     }
 
     /**
-     * The takeover ended: spotting starts again on a fresh keyword stream, so nothing heard before the takeover can
-     * complete a keyword afterwards.
-     * zh-CN: 接管已结束: 在重置的关键词流上重新检测, 接管前听到的内容不会在之后拼成关键词.
+     * The takeover ended: unless a hold remains (roadmap D276), spotting starts again on a fresh keyword stream, so
+     * nothing heard before the takeover can complete a keyword afterwards. True when the session may record again.
+     * zh-CN: 接管已结束: 除非仍有保持 (路线图 D276), 在重置的关键词流上重新检测, 接管前听到的内容不会在之后拼成关键词. 会话可以重新录音时返回 true.
      */
-    fun resumeAfterTakeover() {
-        synchronized(gate) {
-            if (!suspended) return
-            suspended = false
-            stream?.restart()
-        }
+    fun resumeAfterTakeover(): Boolean = synchronized(gate) {
+        if (!arbitrated) return false
+        arbitrated = false
+        unsuspend()
+    }
+
+    /**
+     * Roadmap D275 / D278: pauses the session for [reason] (`script` or `app`) besides any table pause; false after the
+     * end and while a `thenListen` round runs (the caller ends or waits for the round first). Any thread.
+     * zh-CN: 路线图 D275 / D278: 在会话表的暂停之外再因 [reason] (`script` 或 `app`) 暂停本会话; 会话结束后或进行 `thenListen` 轮次期间返回 false
+     * (调用方先结束或等待轮次). 任意线程.
+     */
+    fun hold(reason: String): Boolean = synchronized(gate) {
+        if (state == SessionState.ENDED || round != null) return false
+        holds += reason
+        suspended = true
+        true
+    }
+
+    /**
+     * Lifts the hold of [reason]; true when the session may record again (no other hold, no table pause), on a fresh
+     * keyword stream. zh-CN: 解除 [reason] 的保持; 会话可以重新录音 (没有其他保持, 也没有会话表的暂停) 时返回 true, 关键词流已重置.
+     */
+    fun release(reason: String): Boolean = synchronized(gate) {
+        if (!holds.remove(reason)) return false
+        unsuspend()
+    }
+
+    private fun unsuspend(): Boolean {
+        if (arbitrated || holds.isNotEmpty() || !suspended) return false
+        suspended = false
+        stream?.restart()
+        return true
     }
 
     fun finishRound(discard: Boolean) {

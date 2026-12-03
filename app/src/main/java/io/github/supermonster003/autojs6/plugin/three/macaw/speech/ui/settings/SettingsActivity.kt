@@ -649,6 +649,12 @@ class SettingsActivity : StandaloneActivity() {
                     summary = stringResource(R.string.settings_resident_power_saving_summary), icon = R.drawable.ic_battery_saver_24,
                     modifier = Modifier.testTag("macaw.settings.residentPowerSaving"))
                 Hairline()
+                // Roadmap P15.4.4 (D278, D279): on by default; also the default of the background wake sessions of scripts.
+                SwitchRow(stringResource(R.string.settings_resident_auto_yield), residentSettings.autoYield,
+                    { on -> saveResident { it.copy(autoYield = on) } },
+                    summary = stringResource(R.string.settings_resident_auto_yield_summary), icon = R.drawable.ic_mic_24,
+                    modifier = Modifier.testTag("macaw.settings.residentAutoYield"))
+                Hairline()
                 SwitchRow(stringResource(R.string.settings_resident_read_aloud), residentSettings.readAloud,
                     { on -> saveResident { it.copy(readAloud = on) } },
                     summary = stringResource(R.string.settings_resident_read_aloud_summary), icon = R.drawable.ic_volume_up_24, modifier = Modifier.testTag("macaw.settings.residentReadAloud"))

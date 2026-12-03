@@ -66,6 +66,12 @@ class SessionTable {
 
         /** A background holder whose `thenListen` round holds the microphone (D229). zh-CN: 其 `thenListen` 轮次占用麦克风的后台持有者 (D229). */
         internal var rounding = false
+
+        /**
+         * A session the script paused or that yields to another app (roadmap D275, D278): as the microphone holder it lends
+         * the microphone to any new reservation. zh-CN: 被脚本暂停或正让给其他应用的会话 (路线图 D275, D278): 作为麦克风持有者时把麦克风借给任何新的预留.
+         */
+        internal var held = false
     }
 
     private var microphone: Slot? = null
@@ -117,7 +123,8 @@ class SessionTable {
                 pauseBackground(reason, undone)
                 return Slot(uid, true, reason = reason).also { this.microphone = it }
             }
-            if (takeover && taker == null && holder != null && holder.yielding?.yieldMicrophone(reason) == true) {
+            // Roadmap D275: a held holder lends the microphone to any reservation, as to a takeover of D57.
+            if (taker == null && holder != null && (takeover || holder.held) && holder.yielding?.yieldMicrophone(reason) == true) {
                 return Slot(uid, true, takeover = true, reason = reason).also { taker = it }
             }
             throw busy()
@@ -140,6 +147,18 @@ class SessionTable {
         if (!slot.microphone || slot.takeover || slot.released) return
         slot.yielding = yielding
         if (slot.background && slot.silenced) yielding.yieldMicrophone(currentReason())
+    }
+
+    /**
+     * The session of [slot] is held (a script paused it, or it yields to another app; roadmap D275, D278) or no longer.
+     * While the microphone holder is held, a new reservation of the microphone takes it over instead of failing; the
+     * background holders stay paused meanwhile, as behind any microphone holder (Q203 (a)).
+     * zh-CN: [slot] 的会话进入保持暂停 (被脚本暂停或正让给其他应用; 路线图 D275, D278) 或解除. 麦克风持有者处于保持暂停时, 新的麦克风预留接管它而不是
+     * 失败; 其间后台持有者仍与在任何麦克风持有者之后一样保持暂停 (Q203 (a)).
+     */
+    @Synchronized
+    fun setHeld(slot: Slot, held: Boolean) {
+        slot.held = held
     }
 
     /**

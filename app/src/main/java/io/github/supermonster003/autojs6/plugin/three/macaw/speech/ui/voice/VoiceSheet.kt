@@ -185,6 +185,7 @@ internal fun VoiceProblem(problem: VoiceInputProblem, onClose: () -> Unit, actio
         VoiceInputProblemKind.MICROPHONE -> Triple(R.drawable.ic_mic_24, R.string.voice_input_microphone_title, R.string.voice_input_microphone_body)
         VoiceInputProblemKind.NO_MODEL -> Triple(R.drawable.ic_model_24, R.string.voice_input_no_model_title, R.string.voice_input_no_model_body)
         VoiceInputProblemKind.BUSY -> Triple(R.drawable.ic_mic_24, R.string.voice_input_busy_title, R.string.voice_input_busy_body)
+        VoiceInputProblemKind.OTHER_APP -> Triple(R.drawable.ic_mic_24, R.string.voice_input_other_app_title, R.string.voice_input_other_app_body)
         VoiceInputProblemKind.FAILED -> Triple(R.drawable.ic_warning_24, R.string.voice_input_failed_title, R.string.voice_input_failed_body)
     }
     VoiceMessage(

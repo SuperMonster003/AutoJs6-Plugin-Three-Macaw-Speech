@@ -205,6 +205,7 @@
     <string name="resident_overlay_skip">나중에</string>
     <string name="resident_overlay_title">백그라운드에서 패널 열기</string>
     <string name="resident_paused">충전 중이 아니어서 일시 중지됨; 전원을 연결하면 계속합니다</string>
+    <string name="resident_paused_script">스크립트가 일시 중지함; 스크립트가 재개하거나 끝나면 계속합니다</string>
     <string name="resident_resume_text">탭하여 상시 호출어 다시 시작</string>
     <string name="resident_resume_title">상시 호출어가 일시 중지되었습니다</string>
     <string name="resident_run_text">호출어 \"%1$s\": %2$s</string>
@@ -221,11 +222,13 @@
     <string name="resident_stopped_keywords">호출어 모델이 표기할 수 없는 호출어가 있습니다.</string>
     <string name="resident_stopped_microphone">마이크를 사용할 수 없습니다.</string>
     <string name="resident_stopped_model">호출어 모델이 없거나 불러오지 못했습니다.</string>
+    <string name="resident_stopped_other_app">다른 앱이 마이크를 사용 중입니다.</string>
     <string name="resident_stopped_retry">설정을 열면 다시 시도합니다.</string>
     <string name="resident_stopped_title">상시 호출어가 중지되었습니다</string>
     <string name="resident_turn_off">끄기</string>
     <string name="resident_until">%1$s에 자동으로 꺼짐</string>
     <string name="resident_waiting">%1$s 라고 말하면 받아쓰기 패널이 열립니다</string>
+    <string name="resident_yielded">다른 앱이 녹음 중이어서 마이크를 양보했습니다; 녹음이 끝나면 계속합니다</string>
     <string name="settings_about">정보</string>
     <string name="settings_appearance">모양</string>
     <string name="settings_asr_model">기본 인식 모델</string>
@@ -297,6 +300,8 @@
     <string name="settings_resident_action_notify">알림만</string>
     <string name="settings_resident_action_open">받아쓰기 패널 열기</string>
     <string name="settings_resident_action_script">스크립트 실행</string>
+    <string name="settings_resident_auto_yield">다른 앱이 녹음할 때 마이크 양보</string>
+    <string name="settings_resident_auto_yield_summary">다른 앱(키보드의 음성 입력, 녹음 앱 등)이 녹음하는 동안 호출어 듣기를 일시 중지하고(백그라운드에서 실행 중인 스크립트의 호출어 듣기 포함), 녹음이 끝나고 약 2초 뒤 계속합니다</string>
     <string name="settings_resident_broadcast_all">다른 앱에도 브로드캐스트</string>
     <string name="settings_resident_broadcast_all_summary">\"브로드캐스트 전송\" 은 기본적으로 AutoJs6 에만 보냅니다. 켜면 호출어를 포함해 어떤 앱이든 받을 수 있습니다</string>
     <string name="settings_resident_charging">충전 중에만 듣기</string>
@@ -468,6 +473,7 @@
     <string name="tryout_loading">모델을 로드하는 중</string>
     <string name="tryout_microphone_body">받아쓰기와 호출어는 3-Macaw Speech의 마이크로 녹음합니다.</string>
     <string name="tryout_microphone_busy">다른 세션에서 마이크를 사용 중입니다</string>
+    <string name="tryout_microphone_other_app">다른 앱에서 마이크를 사용 중입니다</string>
     <string name="tryout_microphone_title">마이크 권한이 필요합니다</string>
     <string name="tryout_model">모델</string>
     <string name="tryout_no_model_body">홈 화면에서 모델을 다운로드할 수 있습니다.</string>
@@ -565,6 +571,8 @@
     <string name="voice_input_no_model_body">3-Macaw Speech 홈 화면에서 인식 모델을 다운로드한 뒤 다시 시도하세요.</string>
     <string name="voice_input_no_model_title">설치된 인식 모델이 없습니다</string>
     <string name="voice_input_open_settings">앱 설정 열기</string>
+    <string name="voice_input_other_app_body">다른 앱(녹음 앱이나 통화 등)이 마이크를 사용 중이어서 받아쓰기에 소리가 들어오지 않습니다. 끝난 뒤 다시 시도하세요.</string>
+    <string name="voice_input_other_app_title">다른 앱이 녹음 중입니다</string>
     <string name="voice_input_recognizing">인식하는 중</string>
     <string name="voice_input_speak_now">말씀하세요</string>
     <string name="voice_input_stop">중지</string>

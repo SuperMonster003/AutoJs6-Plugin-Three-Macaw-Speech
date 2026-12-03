@@ -10,7 +10,7 @@ format=1
 common-plugin-api.file=common-plugin-api.aar
 common-plugin-api.sha256=3597b6f92e3111c55d21abef04764b595fed6c9e0d854042a949651f3458c9fa
 speech-api.file=speech-api.aar
-speech-api.sha256=269cdad8feff1b2231ebf64707106378f50864c905db9f7e9b4ad1255f2b6e12
+speech-api.sha256=f1c54fb316425ffd6a1427e407daca35ed894b27ff7db873e7582dae556e6485
 plugin-tool-api.file=plugin-tool-api.aar
 plugin-tool-api.sha256=8bce82dd2c9811fa689f6b2c7b3926262cf3a756d78569ef4b19e1af21016005
 download-kit.file=download-kit.aar
@@ -45,6 +45,13 @@ download-kit.sha256=31d4cdd169c6d05f08066716e95307576ca4976525257dbe023802cbc5e8
 # FEATURES_V3, SpeechOptionKeys TIMESTAMPS (`timestamps`), SpeechResultKeys WORD_OFFSETS / WORD_STARTS / WORD_ENDS; transactions,
 # contract versions and REQUIRED_HOST_VERSION_CODE (5456) are unchanged. Only classes.jar differs from the artifact of 1b95cc0201
 # (ad3dff26233d43afac148fce5d2844b3d631694a0517060621bf2dc4d0e1639c): SpeechContract, SpeechOptionKeys and SpeechResultKeys.
+
+# Microphone contention (roadmap P15.4.2 - P15.4.4, D270 - D281): speech-api release AAR from host commit 93333cd86a (2026-12-03),
+# assembled with :plugin-api:speech-api:assembleRelease in a clone reset to that commit. ISpeechSession appends pause / resume
+# (transactions after finishRound), ISpeechPlugin appends setResidentPaused (after unregisterResidentObserver); SpeechContract adds the
+# features speechPause and speechAutoYield to FEATURES_V3 and the pause reasons script / app, SpeechErrorCodes MICROPHONE_BUSY,
+# SpeechOptionKeys AUTO_YIELD / PAUSED / HOLDER, SpeechResultKeys PAUSED / AUTO_YIELD; contract versions and REQUIRED_HOST_VERSION_CODE
+# (5456) are unchanged. Only classes.jar differs from the artifact of fdb156299c (269cdad8feff1b2231ebf64707106378f50864c905db9f7e9b4ad1255f2b6e12).
 
 # Plugin settings transfer (roadmap P10.1, host settings roadmap P18.1, contract v1): common-plugin-api 1.1.0 release AAR
 # (unsigned) from host commit 8fe6d154f9 (2026-11-05), staged by :plugin-api:common-plugin-api:mavenCentralBundle. It adds

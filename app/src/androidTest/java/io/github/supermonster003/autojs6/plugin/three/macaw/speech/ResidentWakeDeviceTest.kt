@@ -5,7 +5,12 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.os.Binder
+import android.os.Bundle
+import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -29,7 +34,9 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.VoiceGatedKeywords
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.data.SpeechPreferences
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ListeningDuration
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentAction
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentNotifications
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentPause
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentPower
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentRule
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentPreferences
@@ -44,6 +51,8 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.trigger.Trigg
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.ui.assistant.AssistantActivity
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.ui.settings.SettingsActivity
 import org.autojs.plugin.speech.api.SpeechContract
+import org.autojs.plugin.speech.api.SpeechOptionKeys
+import org.autojs.plugin.speech.api.SpeechResultKeys
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,6 +67,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.math.log10
 
 /**
@@ -68,13 +78,16 @@ import kotlin.math.log10
  * listener turns it away (D75); a reboot reminds and the trampoline resumes (D74); with `-e macawKeyguard true` a hit
  * turns the screen on (D73). The sound comes from the [VirtualRoom] (`-e macawRoom virtual`) or the speaker. Roadmap
  * P8.1: `-e macawPower` picks a power saving variant, `-e macawHitRate` and `-e macawGateRecordings` add the hit counts and
- * the voice gate comparison. The stored settings, the switch and the notification question are restored afterwards;
- * nothing on the screen is tapped outside the plugin's own screens.
+ * the voice gate comparison. Roadmap P15.4 (`-e macawContention true`): a script's pause and the yield to another app (the
+ * test APK's rival, or the voice key of a real input method, see [RealRecorder]). The stored settings, the switch and the
+ * notification question are restored afterwards; nothing on the screen is tapped outside the plugin's own screens, except
+ * the voice key that `-e macawRealTap` names.
  * zh-CN: 设备上的常驻唤醒 (路线图 P7.4 E3, 需显式开启 `-e macawResident true`): 设置开关启动麦克风前台服务; `kws-zh-6.wav` 中的关键词 (本次运行保存的
  * 唤醒词) 打开弹层或发出 "点此说话" (D71, D79); 其他麦克风会话让它静默直到结束 (D72, D76); 监听时长到点关闭开关 (D77); "只在充电时监听" 随
  * `dumpsys battery` 暂停与恢复 (D77, D76); 其他常驻监听让它关闭 (D75); 重启后提醒, 跳板恢复 (D74); 有 `-e macawKeyguard true` 时命中点亮屏幕 (D73).
  * 声音来自 [VirtualRoom] (`-e macawRoom virtual`) 或扬声器. 路线图 P8.1: `-e macawPower` 选择省电做法, `-e macawHitRate` 与 `-e macawGateRecordings`
- * 另外统计命中数与比较语音门. 之后恢复保存的设置, 开关与通知询问标记; 只点按插件自己的界面.
+ * 另外统计命中数与比较语音门. 路线图 P15.4 (`-e macawContention true`): 脚本的暂停与让出给别的应用 (测试 APK 的录音应用, 或真实输入法的语音键, 见
+ * [RealRecorder]). 之后恢复保存的设置, 开关与通知询问标记; 只点按插件自己的界面, 以及 `-e macawRealTap` 指定的语音键.
  */
 @RunWith(AndroidJUnit4::class)
 class ResidentWakeDeviceTest {
@@ -130,6 +143,7 @@ class ResidentWakeDeviceTest {
     @After
     fun cleanUp() {
         if (!::saved.isInitialized) return
+        ResidentPause.clear()
         closeSheets()
         ResidentWake.turnOff(context)
         awaitStopped()
@@ -594,6 +608,218 @@ class ResidentWakeDeviceTest {
         assertTrue("the screen turned on", awake)
     }
 
+    // Roadmap P15.4 ---------------------------------------------------------------------------------------------------
+
+    private fun audio(): AudioManager = context.getSystemService(AudioManager::class.java)
+
+    private val contentionRuns: Int get() = SpeechDevice.argument("macawYieldRuns")?.toIntOrNull()?.coerceIn(1, 20) ?: CONTENTION_RUNS
+
+    /**
+     * Roadmap P15.4.3 / P15.4.4 (opt-in `-e macawContention true` as well): every wake word only posts "Tap to speak", so a
+     * hit opens no sheet that would take the microphone or hide an input method; the test package may record (`pm grant`);
+     * the switch "yield the microphone" is on (D279); then the switch turns on.
+     * zh-CN: 路线图 P15.4.3 / P15.4.4 (另需 `-e macawContention true`): 每个唤醒词都只发 "点此说话", 命中不会打开占用麦克风或收起输入法的弹层; 测试包
+     * 可以录音 (`pm grant`); "让出麦克风" 开关为开 (D279); 然后打开常驻开关.
+     */
+    private fun contention() {
+        assumeTrue("opt-in: -e macawContention true", SpeechDevice.argument("macawContention") == "true")
+        AssistantDevice.shell("pm grant $TEST_PACKAGE ${Manifest.permission.RECORD_AUDIO}")
+        preferences.update { settings -> settings.copy(rules = settings.rules.map { it.copy(action = ResidentAction.NOTIFY) }, autoYield = true) }
+        turnOn()
+    }
+
+    private fun listening(): Boolean = state() == ResidentNotifications.State.WAITING && sessions.backgroundListening
+
+    /** [hit], then cancels "Tap to speak" and waits until the wake word listens again. zh-CN: [hit] 后取消 "点此说话" 并等待重新监听. */
+    private fun noticeHit(): Int {
+        val plays = hit()
+        manager().cancel(ResidentNotifications.SPEAK_ID)
+        await(15_000) { listening() }
+        return plays
+    }
+
+    private fun pauseRequest(holder: IBinder, paused: Boolean): Bundle = Bundle().apply {
+        putInt(SpeechContract.KEY_CONTRACT_VERSION, SpeechContract.CALL_VERSION_3)
+        putBinder(SpeechOptionKeys.HOLDER, holder)
+        putBoolean(SpeechOptionKeys.PAUSED, paused)
+    }
+
+    /**
+     * The resident state every 50 ms with its time, for the checks after a step that blocks the test thread (a voice input
+     * of a real app). zh-CN: 每 50 ms 记录一次常驻状态及其时刻, 用于阻塞测试线程的步骤 (真实应用的语音输入) 之后的核对.
+     */
+    private inner class StateTrail : AutoCloseable {
+        private val entries: MutableList<Pair<Long, ResidentNotifications.State?>> = Collections.synchronizedList(ArrayList())
+
+        @Volatile
+        private var open = true
+        private val poller = thread(name = "MacawStateTrail") {
+            while (open) {
+                entries += SystemClock.elapsedRealtime() to state()
+                SystemClock.sleep(50)
+            }
+        }
+
+        fun first(wanted: ResidentNotifications.State, from: Long): Long? = synchronized(entries) { entries.firstOrNull { it.first >= from && it.second == wanted }?.first }
+
+        override fun close() {
+            open = false
+            poller.join(1_000)
+        }
+    }
+
+    /**
+     * Roadmap P15.4.3 (D277): a script's pause stops the resident wake word's recording (gone from the active recording
+     * configurations and from `dumpsys audio`) while the switch stays on; another app records sound meanwhile, the wake word
+     * is not heard, and the end of that app's recording keeps the script's pause; after the resume it listens and hears the
+     * wake word again.
+     * zh-CN: 路线图 P15.4.3 (D277): 脚本的暂停停止常驻唤醒的录音 (从活动录音配置与 `dumpsys audio` 中消失), 开关保持开启; 期间对方录到声音, 唤醒词不会
+     * 命中, 对方录音结束后脚本的暂停仍然有效; 恢复后重新监听并能命中唤醒词.
+     */
+    @Test
+    fun aScriptPauseFreesTheMicrophone() {
+        contention()
+        val holder = Binder()
+        val uid = context.applicationInfo.uid
+        ContentionMonitor(audio()).use { monitor ->
+            ContentionRival(context, TEST_PACKAGE, AssistantDevice::shell).use { rival ->
+                val ownBefore = await(5_000) { monitor.own().isNotEmpty() }
+                val dumpsysBefore = DumpsysRecordings.of(AssistantDevice::shell, uid)
+                val pausedAt = SystemClock.elapsedRealtime()
+                val answer = SpeechDevice.plugin.setResidentPaused(pauseRequest(holder, true)).getBoolean(SpeechResultKeys.PAUSED)
+                val scriptPaused = awaitState(ResidentNotifications.State.SCRIPT_PAUSED, 5_000)
+                val ownGone = await(3_000) { monitor.own().isEmpty() }
+                val goneMillis = SystemClock.elapsedRealtime() - pausedAt
+                val dumpsysPaused = DumpsysRecordings.of(AssistantDevice::shell, uid)
+                val stillOn = ResidentWake.enabled(context) && running()
+                val result = rival.record(810, RIVAL_MILLIS)
+                val heard = rivalHeard(result)
+                // Longer than the debounce of the app's yield: its end must not lift the script's pause.
+                Thread.sleep(YIELD_SETTLE_MILLIS)
+                val stayed = state() == ResidentNotifications.State.SCRIPT_PAUSED && monitor.own().isEmpty()
+                val before = ResidentWakeService.hits
+                AssistantDevice.play(KEYWORD_AUDIO)
+                await(HIT_WAIT_MILLIS) { ResidentWakeService.hits > before }
+                val pausedHits = ResidentWakeService.hits - before
+                manager().cancel(ResidentNotifications.SPEAK_ID)
+                val resumed = !SpeechDevice.plugin.setResidentPaused(pauseRequest(holder, false)).getBoolean(SpeechResultKeys.PAUSED)
+                val waiting = await(10_000) { listening() }
+                val ownBack = await(3_000) { monitor.own().isNotEmpty() }
+                val plays = noticeHit()
+                SpeechDevice.log(
+                    "resident script pause answer=$answer state=$scriptPaused ownBefore=$ownBefore ownGone=$ownGone in $goneMillis ms " +
+                        "dumpsys=${dumpsysBefore.active}->${dumpsysPaused.active} (found=${dumpsysBefore.found}) on=$stillOn rivalHeard=$heard " +
+                        "rival=${contentionRivalJson(result, pausedAt)} stayed=$stayed pausedHits=$pausedHits resumed=$resumed waiting=$waiting ownBack=$ownBack plays=$plays",
+                )
+                assertTrue("D277: the call answers paused", answer)
+                assertTrue("the notification shows the script's pause, state=${state()}", scriptPaused)
+                assertTrue("the resident wake word recorded before the pause", ownBefore)
+                assertTrue("its recording stops", ownGone)
+                if (dumpsysBefore.active > 0) assertEquals("dumpsys audio lists no recording of the plugin while paused", 0, dumpsysPaused.active)
+                assertTrue("the switch stays on", stillOn)
+                assertTrue("the other app records sound meanwhile", heard)
+                assertTrue("the end of the other app's recording keeps the script's pause", stayed)
+                assertEquals("the wake word is not heard while paused", 0, pausedHits)
+                assertTrue("the resume answers not paused", resumed)
+                assertTrue("listening again after the resume, state=${state()}", waiting)
+                assertTrue("recording again after the resume", ownBack)
+                assertTrue("the wake word is heard after the resume", plays > 0)
+            }
+        }
+    }
+
+    /**
+     * Roadmap P15.4.4 (D278) with the test APK's rival: `macawYieldRuns` times (5 by default) the resident wake word yields
+     * (state YIELDED, its recording gone), the rival records sound, the wake word listens again within 5 s of the rival's
+     * end and is heard.
+     * zh-CN: 路线图 P15.4.4 (D278), 对方为测试 APK 的录音应用: `macawYieldRuns` 次 (默认 5 次) 常驻唤醒让出 (状态 YIELDED, 录音消失), 对方录到声音,
+     * 对方结束后 5 秒内重新监听并能命中唤醒词.
+     */
+    @Test
+    fun theResidentWakeWordYieldsToAnotherApp() {
+        contention()
+        val lines = ArrayList<String>()
+        val problems = ArrayList<String>()
+        ContentionMonitor(audio()).use { monitor ->
+            ContentionRival(context, TEST_PACKAGE, AssistantDevice::shell).use { rival ->
+                repeat(contentionRuns) { index ->
+                    if (!await(15_000) { listening() }) problems += "cycle $index: not listening before, state=${state()}"
+                    val run = 820 + index
+                    rival.start(run, RIVAL_MILLIS)
+                    val yielded = await(5_000) { state() == ResidentNotifications.State.YIELDED }
+                    val ownGone = await(5_000) { monitor.own().isEmpty() }
+                    val result = rival.await(run, RIVAL_MILLIS + 15_000)
+                    val stoppedAt = result?.getLong(RivalRecorderActivity.KEY_STOPPED_AT, 0L)?.takeIf { it > 0 } ?: SystemClock.elapsedRealtime()
+                    val back = await(RESUME_LIMIT_MILLIS + 5_000) { listening() }
+                    val resumeMillis = if (back) SystemClock.elapsedRealtime() - stoppedAt else -1
+                    val heard = rivalHeard(result)
+                    val plays = noticeHit()
+                    lines += "cycle $index yielded=$yielded ownGone=$ownGone heard=$heard resume=$resumeMillis ms plays=$plays rival=${contentionRivalJson(result, stoppedAt)}"
+                    if (!yielded) problems += "cycle $index: no YIELDED state"
+                    if (!ownGone) problems += "cycle $index: the plugin kept recording"
+                    if (!heard) problems += "cycle $index: the rival recorded no sound"
+                    if (resumeMillis !in 0..RESUME_LIMIT_MILLIS) problems += "cycle $index: listening again after $resumeMillis ms"
+                    if (plays == 0) problems += "cycle $index: the wake word was not heard after resuming"
+                }
+            }
+        }
+        lines.forEach { SpeechDevice.log("resident yield rival $it") }
+        SpeechDevice.log("resident yield rival runs=$contentionRuns problems=${problems.size}")
+        assertTrue("P15.4.4: $problems", problems.isEmpty())
+    }
+
+    /**
+     * Roadmap P15.4.4 (D278) with a real app (`-e macawRealAction <action> -e macawRealTap <x>,<y>`, see [RealRecorder]):
+     * `macawYieldRuns` voice inputs, each not silenced, the resident wake word yielding within 1.5 s of its start and
+     * listening again within 5 s of its end, then hearing the wake word.
+     * zh-CN: 路线图 P15.4.4 (D278), 对方为真实应用 (`-e macawRealAction <action> -e macawRealTap <x>,<y>`, 见 [RealRecorder]): `macawYieldRuns` 次
+     * 语音输入, 每次都没有被静音, 常驻唤醒在对方开始后 1.5 秒内让出, 结束后 5 秒内重新监听, 然后能命中唤醒词.
+     */
+    @Test
+    fun theResidentWakeWordYieldsToARealApp() {
+        val real = RealRecorder.fromArguments(AssistantDevice::shell)
+        assumeTrue("pass -e macawRealAction <action> -e macawRealTap <x>,<y>", real != null)
+        real!!
+        assumeTrue("opt-in: -e macawContention true", SpeechDevice.argument("macawContention") == "true")
+        // Before contention(): the resident wake is still off (prerequisites()).
+        val warmUp = ContentionMonitor(audio()).use { real.warmUp(it) }
+        SpeechDevice.log("resident yield real warm-up ${warmUp.json(warmUp.appearedAt)}")
+        contention()
+        val lines = ArrayList<String>()
+        val problems = ArrayList<String>()
+        ContentionMonitor(audio()).use { monitor ->
+            StateTrail().use { trail ->
+                try {
+                    for (index in 0 until contentionRuns) {
+                        if (!await(15_000) { listening() }) problems += "cycle $index: not listening before, state=${state()}"
+                        val cycle = real.cycle(monitor, REAL_RECORD_MILLIS)
+                        val goneAt = cycle.goneAt
+                        if (cycle.failure != null || goneAt == null) {
+                            problems += "cycle $index: ${cycle.failure}"
+                            lines += "cycle $index ${cycle.json(cycle.appearedAt)}"
+                            break
+                        }
+                        val yieldedAt = trail.first(ResidentNotifications.State.YIELDED, cycle.appearedAt - YIELD_GRACE_MILLIS)
+                        val yielded = yieldedAt != null && yieldedAt <= cycle.appearedAt + YIELD_GRACE_MILLIS
+                        await(RESUME_LIMIT_MILLIS + 5_000) { listening() }
+                        val resumeMillis = trail.first(ResidentNotifications.State.WAITING, goneAt)?.let { it - goneAt } ?: -1
+                        val plays = noticeHit()
+                        lines += "cycle $index yielded=$yielded resume=$resumeMillis ms plays=$plays real=${cycle.json(cycle.appearedAt)}"
+                        if (cycle.silenced) problems += "cycle $index: Android silenced the real app"
+                        if (!yielded) problems += "cycle $index: no YIELDED state within ${YIELD_GRACE_MILLIS} ms"
+                        if (resumeMillis !in 0..RESUME_LIMIT_MILLIS) problems += "cycle $index: listening again after $resumeMillis ms"
+                        if (plays == 0) problems += "cycle $index: the wake word was not heard after resuming"
+                    }
+                } finally {
+                    real.leave()
+                }
+            }
+        }
+        lines.forEach { SpeechDevice.log("resident yield real $it") }
+        SpeechDevice.log("resident yield real runs=$contentionRuns problems=${problems.size}")
+        assertTrue("P15.4.4: $problems", problems.isEmpty())
+    }
+
     private companion object {
         /** The keyword of `kws-zh-6.wav` (TakeoverDeviceTest). zh-CN: `kws-zh-6.wav` 中的关键词. */
         const val KEYWORD = "\u6731\u4e3d\u6960"
@@ -625,6 +851,20 @@ class ResidentWakeDeviceTest {
 
         /** Longer than the background block check of D76 (15 s). zh-CN: 长于 D76 的后台阻断检查 (15 s). */
         const val BLOCK_WAIT_MILLIS = 16_000L
+
+        /** Roadmap P15.4.4: the yields of one run, and how long the rival or the real app records. zh-CN: 一次运行的让出次数, 以及对方录音的时长. */
+        const val CONTENTION_RUNS = 5
+        const val RIVAL_MILLIS = 3_000L
+        const val REAL_RECORD_MILLIS = 6_000L
+
+        /** P15.4.4: listening again within 5 s of the other app's end. zh-CN: 对方结束后 5 秒内重新监听. */
+        const val RESUME_LIMIT_MILLIS = 5_000L
+
+        /** The yield follows the start of a real app's recording within this time. zh-CN: 真实应用开始录音后在这段时间内让出. */
+        const val YIELD_GRACE_MILLIS = 1_500L
+
+        /** Longer than the debounce of the app's yield (about 2 s). zh-CN: 长于让出的防抖时间 (约 2 秒). */
+        const val YIELD_SETTLE_MILLIS = 3_500L
 
         const val STOVE = "io.github.supermonster003.autojs6.plugin.three.stove.agent"
         const val TEST_PACKAGE = "io.github.supermonster003.autojs6.plugin.three.macaw.speech.test"

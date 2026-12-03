@@ -8,9 +8,11 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.Resi
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentAvailability
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentKeywords
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentObservers
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentPause
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentPreferences
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentRule
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentRules
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentSettings
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.ResidentWake
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.onMainThread
 import org.autojs.plugin.speech.api.ISpeechResidentObserver
@@ -23,34 +25,55 @@ import org.autojs.plugin.speech.api.SpeechResultKeys
  * The resident wake word calls of contract version 3 (roadmap P11.3.4, D189, D194, D198, D227), on Binder threads: the
  * rules ([get] / [set], checked like the settings screen: [ResidentRules.problem] and the spelling of the wake word
  * model, D18), the switch ([setEnabled]: off at once; on after the checks of D78, from the background, answering
- * `started` false and `restartNeeded` true when Android refuses the foreground service) and the hit observers.
+ * `started` false and `restartNeeded` true when Android refuses the foreground service), the hit observers, and since
+ * roadmap P15.4 the pause of scripts ([setPaused], D277) and the switch "yield the microphone to other apps" (`autoYield`
+ * in [set], D279).
  * zh-CN: 契约版本 3 的常驻唤醒调用 (路线图 P11.3.4, D189, D194, D198, D227), 在 Binder 线程上运行: 规则 ([get] / [set], 与设置页同样检查:
  * [ResidentRules.problem] 与唤醒词模型的拼写, D18), 开关 ([setEnabled]: 关闭立即生效; 开启先做 D78 的检查, 以后台方式启动, Android 拒绝前台服务时应答
- * `started` false 与 `restartNeeded` true) 与命中观察者.
+ * `started` false 与 `restartNeeded` true), 命中观察者, 以及路线图 P15.4 起脚本的暂停 ([setPaused], D277) 与 "别的应用录音时让出麦克风" 开关
+ * ([set] 中的 `autoYield`, D279).
  */
 internal class SpeechResidentCalls(context: Context) {
 
     private val context: Context = context.applicationContext
 
-    /** `{ enabled, rules }`. zh-CN: `{ enabled, rules }`. */
-    fun get(): Bundle = config(ResidentPreferences(context).read().rules)
+    /** `{ enabled, rules, paused, autoYield }`. zh-CN: `{ enabled, rules, paused, autoYield }`. */
+    fun get(): Bundle = config(ResidentPreferences(context).read())
 
-    /** Replaces every rule; answers the stored configuration. zh-CN: 替换全部规则; 应答保存后的配置. */
+    /**
+     * Replaces every rule, sets the switch `autoYield` (D279), or both; one of them is required. Answers the stored
+     * configuration. zh-CN: 替换全部规则, 设置 `autoYield` 开关 (D279), 或两者都做; 至少给出其一. 应答保存后的配置.
+     */
     fun set(config: Bundle?): Bundle {
-        val rules = rules(config)
-        ResidentRules.problem(rules)?.let { problem ->
-            throw SpeechException(if (problem.limit) SpeechErrorCodes.LIMIT_EXCEEDED else SpeechErrorCodes.INVALID_OPTIONS, problem.message)
-        }
-        ResidentWake.unspellable(context, rules.map { it.keyword })?.let { word ->
-            throw SpeechException(SpeechErrorCodes.INVALID_OPTIONS, "The wake word model cannot spell \"$word\"")
+        val autoYield = config?.takeIf { it.containsKey(SpeechOptionKeys.AUTO_YIELD) }?.getBoolean(SpeechOptionKeys.AUTO_YIELD)
+        @Suppress("DEPRECATION")
+        val rules = if (autoYield != null && config.get(SpeechOptionKeys.RULES) == null) null else rules(config)
+        if (rules != null) {
+            ResidentRules.problem(rules)?.let { problem ->
+                throw SpeechException(if (problem.limit) SpeechErrorCodes.LIMIT_EXCEEDED else SpeechErrorCodes.INVALID_OPTIONS, problem.message)
+            }
+            ResidentWake.unspellable(context, rules.map { it.keyword })?.let { word ->
+                throw SpeechException(SpeechErrorCodes.INVALID_OPTIONS, "The wake word model cannot spell \"$word\"")
+            }
         }
         val preferences = ResidentPreferences(context)
         val before = preferences.read()
-        val after = preferences.update { it.copy(rules = rules) }
-        // Other words reopen a running wake session; another action applies at the next hit (D223).
+        val after = preferences.update { settings -> settings.copy(rules = rules ?: settings.rules, autoYield = autoYield ?: settings.autoYield) }
+        // Other words or another autoYield reopen a running wake session; another action applies at the next hit (D223).
         if (before.reopensFor(after)) onMainThread { ResidentWake.restart(context) }
-        Log.i(TAG, "Resident rules set by a script: ${rules.size} wake words")
-        return config(after.rules)
+        Log.i(TAG, "Resident configuration set by a script: ${rules?.let { "${it.size} wake words" } ?: "rules kept"}, autoYield=${after.autoYield}")
+        return config(after)
+    }
+
+    /**
+     * `{ paused }` (D277): the token `holder` holds a pause of the resident wake word or gives it up.
+     * zh-CN: `{ paused }` (D277): 令牌 `holder` 持有或放弃对常驻唤醒的暂停.
+     */
+    fun setPaused(request: Bundle?): Bundle {
+        val holder = request?.getBinder(SpeechOptionKeys.HOLDER) ?: throw SpeechException(SpeechErrorCodes.INVALID_OPTIONS, "holder is required")
+        if (!request.containsKey(SpeechOptionKeys.PAUSED)) throw SpeechException(SpeechErrorCodes.INVALID_OPTIONS, "paused is required")
+        val paused = ResidentPause.set(holder, request.getBoolean(SpeechOptionKeys.PAUSED))
+        return SpeechBundles.answer(SpeechContract.CALL_VERSION_3) { putBoolean(SpeechResultKeys.PAUSED, paused) }
     }
 
     /** `{ enabled, started, restartNeeded }` (D189, D227). zh-CN: `{ enabled, started, restartNeeded }`. */
@@ -95,12 +118,14 @@ internal class SpeechResidentCalls(context: Context) {
         observer?.let(ResidentObservers::unregister)
     }
 
-    private fun config(rules: List<ResidentRule>): Bundle = SpeechBundles.answer(SpeechContract.CALL_VERSION_3) {
+    private fun config(settings: ResidentSettings): Bundle = SpeechBundles.answer(SpeechContract.CALL_VERSION_3) {
         putBoolean(SpeechResultKeys.ENABLED, ResidentWake.enabled(context))
+        putBoolean(SpeechResultKeys.PAUSED, ResidentPause.paused)
+        putBoolean(SpeechResultKeys.AUTO_YIELD, settings.autoYield)
         putParcelableArrayList(
             SpeechResultKeys.RULES,
             ArrayList(
-                rules.map { rule ->
+                settings.rules.map { rule ->
                     Bundle().apply {
                         putString(SpeechResultKeys.KEYWORD, rule.keyword)
                         putString(SpeechResultKeys.ACTION, rule.action.id)

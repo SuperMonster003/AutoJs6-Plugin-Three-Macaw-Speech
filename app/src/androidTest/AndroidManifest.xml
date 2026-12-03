@@ -5,6 +5,9 @@
         <package android:name="io.github.supermonster003.autojs6.plugin.three.macaw.speech" />
     </queries>
 
+    <!-- RivalRecorderActivity (roadmap P15.4.1) records as another app; granted only by the probe through pm grant. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!--
         Two test targets of the digital assistant (roadmap P5.7, D50): other apps that answer VOICE_COMMAND + DEFAULT. Their
         labels sort the other way round than their class names, so the sheet's label order shows. They run in the test
@@ -52,5 +55,15 @@
         <receiver
             android:name="io.github.supermonster003.autojs6.plugin.three.macaw.speech.RivalResidentListener$Switch"
             android:exported="true" />
+        <!--
+            Another app that records (roadmap P15.4.1) for MicrophoneContentionProbeTest. It runs in the test package's
+            own process and UID; the probe grants the test package RECORD_AUDIO with pm grant before it starts it.
+        -->
+        <activity
+            android:name="io.github.supermonster003.autojs6.plugin.three.macaw.speech.RivalRecorderActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Macaw Rival Recorder"
+            android:launchMode="singleTask" />
     </application>
 </manifest>

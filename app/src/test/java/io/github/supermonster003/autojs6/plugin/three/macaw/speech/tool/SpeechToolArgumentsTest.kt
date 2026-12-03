@@ -110,6 +110,7 @@ class SpeechToolArgumentsTest {
             SpeechErrorCodes.MODEL_MISSING to PluginToolErrorCodes.NOT_READY,
             SpeechErrorCodes.MODEL_LICENSE_NOT_ACCEPTED to PluginToolErrorCodes.NOT_READY,
             SpeechErrorCodes.SESSION_BUSY to PluginToolErrorCodes.BUSY,
+            SpeechErrorCodes.MICROPHONE_BUSY to PluginToolErrorCodes.BUSY,
             SpeechErrorCodes.INVALID_OPTIONS to PluginToolErrorCodes.INVALID_ARGUMENTS,
             SpeechErrorCodes.LIMIT_EXCEEDED to PluginToolErrorCodes.LIMIT_EXCEEDED,
             SpeechErrorCodes.SESSION_CANCELLED to PluginToolErrorCodes.CANCELLED,

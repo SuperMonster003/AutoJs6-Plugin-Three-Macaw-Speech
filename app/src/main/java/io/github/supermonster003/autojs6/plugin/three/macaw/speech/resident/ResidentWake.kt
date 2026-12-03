@@ -198,9 +198,15 @@ internal object ResidentWake {
     fun refresh(context: Context): Boolean =
         !(enabled(context) && ResidentWakeService.running != null) || start(context, ResidentWakeService.ACTION_REFRESH)
 
-    /** The options of the wake session (D70): one Bundle per keyword, the threshold of the sensitivity. zh-CN: 唤醒会话的选项. */
+    /**
+     * The options of the wake session (D70): one Bundle per keyword, the threshold of the sensitivity, and whether it yields
+     * to other apps (version 3, roadmap P15.4.4, D279; version 3 also names another app's recording `MICROPHONE_BUSY`).
+     * zh-CN: 唤醒会话的选项: 每个唤醒词一个 Bundle, 灵敏度的阈值, 以及是否让出给别的应用 (版本 3, 路线图 P15.4.4, D279; 版本 3 也把别的应用占用麦克风报为
+     * `MICROPHONE_BUSY`).
+     */
     fun options(settings: ResidentSettings): Bundle = Bundle().apply {
-        putInt(SpeechContract.KEY_CONTRACT_VERSION, SpeechContract.CALL_VERSION_1)
+        putInt(SpeechContract.KEY_CONTRACT_VERSION, SpeechContract.CALL_VERSION_3)
+        putBoolean(SpeechOptionKeys.AUTO_YIELD, settings.autoYield)
         putParcelableArrayList(
             SpeechOptionKeys.KEYWORDS,
             ArrayList(
@@ -265,6 +271,7 @@ internal class ResidentPreferences(context: Context) {
             powerSaving = preferences.getBoolean(KEY_POWER_SAVING, true),
             onlyEnrolled = preferences.getBoolean(KEY_ONLY_ENROLLED, false),
             broadcastToAll = preferences.getBoolean(KEY_BROADCAST_TO_ALL, false),
+            autoYield = preferences.getBoolean(KEY_AUTO_YIELD, true),
         )
     }
 
@@ -281,6 +288,7 @@ internal class ResidentPreferences(context: Context) {
             putBoolean(KEY_POWER_SAVING, value.powerSaving)
             putBoolean(KEY_ONLY_ENROLLED, value.onlyEnrolled)
             putBoolean(KEY_BROADCAST_TO_ALL, value.broadcastToAll)
+            putBoolean(KEY_AUTO_YIELD, value.autoYield)
             if (value.deadline == null) remove(KEY_DEADLINE) else putLong(KEY_DEADLINE, value.deadline)
         }
     }
@@ -305,6 +313,9 @@ internal class ResidentPreferences(context: Context) {
 
         /** Q170 (c), D225: "Send a broadcast" also to every app. zh-CN: "发系统广播" 也发给所有应用. */
         const val KEY_BROADCAST_TO_ALL = "broadcastToAll"
+
+        /** Roadmap P15.4.4, D279: yield the microphone while another app records. zh-CN: 别的应用录音时让出麦克风. */
+        const val KEY_AUTO_YIELD = "autoYield"
         val LINE = Char(10).toString()
     }
 }

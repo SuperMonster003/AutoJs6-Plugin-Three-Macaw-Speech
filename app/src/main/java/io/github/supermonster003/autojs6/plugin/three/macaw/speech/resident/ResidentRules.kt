@@ -241,6 +241,12 @@ internal data class ResidentSettings(
     val onlyEnrolled: Boolean = false,
     /** "Send a broadcast" also as an implicit broadcast (Q170 (c), D225); off sends it to AutoJs6 only. zh-CN: "发系统广播" 同时发隐式广播; 关时只发给 AutoJs6. */
     val broadcastToAll: Boolean = false,
+    /**
+     * Yield the microphone while another app records (roadmap P15.4.4, D278, D279): the wake session stops recording and
+     * records again 2 s after the other app stopped. Default on.
+     * zh-CN: 别的应用录音时让出麦克风 (路线图 P15.4.4, D278, D279): 唤醒会话停止录音, 别的应用停止 2 秒后再录. 默认开启.
+     */
+    val autoYield: Boolean = true,
 ) {
     init {
         require(ResidentRules.valid(rules))
@@ -267,11 +273,14 @@ internal data class ResidentSettings(
     fun expired(now: Long): Boolean = deadline != null && now >= deadline
 
     /**
-     * A running wake session must reopen to follow [next]: other wake words, sensitivity or power saving (D70, D123), which
-     * take effect at once that way; the other options are rules the service applies to the running session.
-     * zh-CN: 运行中的唤醒会话须重开才能跟随 [next]: 唤醒词, 灵敏度或省电模式改变 (D70, D123), 重开后立即生效; 其他选项由服务对运行中的会话应用规则.
+     * A running wake session must reopen to follow [next]: other wake words, sensitivity, power saving or yielding to other
+     * apps (D70, D123, D279), which take effect at once that way; the other options are rules the service applies to the
+     * running session.
+     * zh-CN: 运行中的唤醒会话须重开才能跟随 [next]: 唤醒词, 灵敏度, 省电模式或让出麦克风改变 (D70, D123, D279), 重开后立即生效; 其他选项由服务对运行中的
+     * 会话应用规则.
      */
-    fun reopensFor(next: ResidentSettings): Boolean = keywords != next.keywords || sensitivity != next.sensitivity || powerSaving != next.powerSaving
+    fun reopensFor(next: ResidentSettings): Boolean =
+        keywords != next.keywords || sensitivity != next.sensitivity || powerSaving != next.powerSaving || autoYield != next.autoYield
 }
 
 /**
@@ -498,12 +507,16 @@ internal enum class ResidentStop {
     MODEL,
     KEYWORDS,
     ENDED,
+
+    /** Another app keeps the microphone (roadmap P15.4.2, D272). zh-CN: 别的应用占着麦克风 (路线图 P15.4.2, D272). */
+    OTHER_APP,
     ;
 
     companion object {
         /** A speech contract error code of an exception or an error event. zh-CN: 异常或错误事件中的契约错误码. */
         fun of(code: String?): ResidentStop = when (code) {
             SpeechErrorCodes.PERMISSION_DENIED -> MICROPHONE
+            SpeechErrorCodes.MICROPHONE_BUSY -> OTHER_APP
             SpeechErrorCodes.MODEL_MISSING -> MODEL
             SpeechErrorCodes.INVALID_OPTIONS -> KEYWORDS
             else -> ENDED

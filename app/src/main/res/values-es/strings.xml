@@ -205,6 +205,7 @@
     <string name="resident_overlay_skip">Ahora no</string>
     <string name="resident_overlay_title">Abrir el panel desde segundo plano</string>
     <string name="resident_paused">En pausa sin carga; continúa al conectar el cargador</string>
+    <string name="resident_paused_script">En pausa por un script; continúa cuando el script la reanude o termine</string>
     <string name="resident_resume_text">Toca para reanudar la palabra de activación permanente</string>
     <string name="resident_resume_title">La palabra de activación permanente está en pausa</string>
     <string name="resident_run_text">Palabra de activación \"%1$s\": %2$s</string>
@@ -221,11 +222,13 @@
     <string name="resident_stopped_keywords">El modelo no puede deletrear una de las palabras de activación.</string>
     <string name="resident_stopped_microphone">No se pudo usar el micrófono.</string>
     <string name="resident_stopped_model">Falta el modelo de palabras de activación o no se pudo cargar.</string>
+    <string name="resident_stopped_other_app">Otra aplicación está usando el micrófono.</string>
     <string name="resident_stopped_retry">Abre los ajustes para volver a intentarlo.</string>
     <string name="resident_stopped_title">La palabra de activación permanente se detuvo</string>
     <string name="resident_turn_off">Desactivar</string>
     <string name="resident_until">Se desactiva a las %1$s</string>
     <string name="resident_waiting">Di %1$s para abrir el panel de dictado</string>
+    <string name="resident_yielded">Micrófono cedido a otra aplicación que graba; continúa cuando termine</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_asr_model">Modelo de reconocimiento predeterminado</string>
@@ -297,6 +300,8 @@
     <string name="settings_resident_action_notify">Solo notificar</string>
     <string name="settings_resident_action_open">Abrir el panel de dictado</string>
     <string name="settings_resident_action_script">Ejecutar un script</string>
+    <string name="settings_resident_auto_yield">Ceder el micrófono cuando otra aplicación graba</string>
+    <string name="settings_resident_auto_yield_summary">Mientras otra aplicación graba, por ejemplo la entrada de voz de un teclado o una grabadora, la escucha de la palabra de activación se pausa, también en los scripts en segundo plano, y continúa unos 2 segundos después de que termine</string>
     <string name="settings_resident_broadcast_all">Difundir también a otras aplicaciones</string>
     <string name="settings_resident_broadcast_all_summary">\"Enviar una difusión\" solo va a AutoJs6. Si se activa, cualquier aplicación puede recibirla también, con la palabra de activación</string>
     <string name="settings_resident_charging">Escuchar solo mientras se carga</string>
@@ -468,6 +473,7 @@
     <string name="tryout_loading">Cargando el modelo</string>
     <string name="tryout_microphone_body">El dictado y las palabras de activación graban con el micrófono de 3-Macaw Speech.</string>
     <string name="tryout_microphone_busy">Otra sesión está usando el micrófono</string>
+    <string name="tryout_microphone_other_app">Otra aplicación está usando el micrófono</string>
     <string name="tryout_microphone_title">Se necesita el permiso de micrófono</string>
     <string name="tryout_model">Modelo</string>
     <string name="tryout_no_model_body">Los modelos se pueden descargar en la pantalla de inicio.</string>
@@ -565,6 +571,8 @@
     <string name="voice_input_no_model_body">Descarga un modelo de reconocimiento en la pantalla de inicio de 3-Macaw Speech y vuelve a intentarlo.</string>
     <string name="voice_input_no_model_title">No hay ningún modelo de reconocimiento instalado</string>
     <string name="voice_input_open_settings">Abrir los ajustes de la app</string>
+    <string name="voice_input_other_app_body">Otra aplicación, por ejemplo una grabadora o una llamada, está usando el micrófono, así que el dictado no te oye. Vuelve a intentarlo cuando termine.</string>
+    <string name="voice_input_other_app_title">Otra aplicación está grabando</string>
     <string name="voice_input_recognizing">Reconociendo</string>
     <string name="voice_input_speak_now">Habla ahora</string>
     <string name="voice_input_stop">Detener</string>

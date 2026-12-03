@@ -42,8 +42,12 @@ internal object ResidentNotifications {
     private const val REQUEST_RESUME = 0x5264
     private const val REQUEST_RUN = 0x5265
 
-    /** [PAUSED]: unplugged with "only while charging"; [BLOCKED]: waits for a tap (D76). zh-CN: [PAUSED]: 未充电暂停; [BLOCKED]: 等待点按 (D76). */
-    enum class State { LOADING, WAITING, PAUSED, BLOCKED }
+    /**
+     * [PAUSED]: unplugged with "only while charging"; [BLOCKED]: waits for a tap (D76); [SCRIPT_PAUSED]: a script paused it
+     * (D277); [YIELDED]: another app records (D278).
+     * zh-CN: [PAUSED]: 未充电暂停; [BLOCKED]: 等待点按 (D76); [SCRIPT_PAUSED]: 被脚本暂停 (D277); [YIELDED]: 别的应用正在录音 (D278).
+     */
+    enum class State { LOADING, WAITING, PAUSED, BLOCKED, SCRIPT_PAUSED, YIELDED }
 
     private fun manager(context: Context): NotificationManager? = context.getSystemService(NotificationManager::class.java)
 
@@ -82,6 +86,8 @@ internal object ResidentNotifications {
             State.WAITING -> context.getString(R.string.resident_waiting, keyword)
             State.PAUSED -> context.getString(R.string.resident_paused)
             State.BLOCKED -> context.getString(R.string.resident_blocked)
+            State.SCRIPT_PAUSED -> context.getString(R.string.resident_paused_script)
+            State.YIELDED -> context.getString(R.string.resident_yielded)
         }
         val off = PendingIntent.getService(
             context, REQUEST_OFF, Intent(context, ResidentWakeService::class.java).setAction(ResidentWakeService.ACTION_TURN_OFF),
@@ -195,6 +201,7 @@ internal object ResidentNotifications {
             ResidentStop.MODEL -> context.getString(R.string.resident_stopped_model)
             ResidentStop.KEYWORDS -> context.getString(R.string.resident_stopped_keywords)
             ResidentStop.ENDED -> context.getString(R.string.resident_stopped_ended)
+            ResidentStop.OTHER_APP -> context.getString(R.string.resident_stopped_other_app)
         } + " " + context.getString(R.string.resident_stopped_retry)
         val notification = NotificationCompat.Builder(context, ALERT_CHANNEL)
             .setSmallIcon(R.drawable.ic_mic_24)

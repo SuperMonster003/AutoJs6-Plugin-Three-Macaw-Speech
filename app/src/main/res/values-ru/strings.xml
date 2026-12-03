@@ -205,6 +205,7 @@
     <string name="resident_overlay_skip">Не сейчас</string>
     <string name="resident_overlay_title">Открытие панели из фона</string>
     <string name="resident_paused">Приостановлено без зарядки; продолжится после подключения питания</string>
+    <string name="resident_paused_script">Приостановлено скриптом; продолжится, когда скрипт возобновит работу или завершится</string>
     <string name="resident_resume_text">Нажмите, чтобы возобновить постоянное ожидание слова активации</string>
     <string name="resident_resume_title">Постоянное ожидание слова активации приостановлено</string>
     <string name="resident_run_text">Слово активации \"%1$s\": %2$s</string>
@@ -221,11 +222,13 @@
     <string name="resident_stopped_keywords">Модель не может записать одно из слов активации.</string>
     <string name="resident_stopped_microphone">Не удалось использовать микрофон.</string>
     <string name="resident_stopped_model">Модель слов активации отсутствует или не загрузилась.</string>
+    <string name="resident_stopped_other_app">Микрофон занят другим приложением.</string>
     <string name="resident_stopped_retry">Откройте настройки, чтобы повторить попытку.</string>
     <string name="resident_stopped_title">Постоянное ожидание слова активации остановлено</string>
     <string name="resident_turn_off">Выключить</string>
     <string name="resident_until">Выключится в %1$s</string>
     <string name="resident_waiting">Скажите %1$s, чтобы открыть панель диктовки</string>
+    <string name="resident_yielded">Микрофон уступлен другому приложению, которое ведёт запись; продолжится, когда запись закончится</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_appearance">Оформление</string>
     <string name="settings_asr_model">Модель распознавания по умолчанию</string>
@@ -297,6 +300,8 @@
     <string name="settings_resident_action_notify">Только уведомить</string>
     <string name="settings_resident_action_open">Открыть панель диктовки</string>
     <string name="settings_resident_action_script">Запустить скрипт</string>
+    <string name="settings_resident_auto_yield">Уступать микрофон, когда записывает другое приложение</string>
+    <string name="settings_resident_auto_yield_summary">Пока другое приложение ведёт запись, например голосовой ввод клавиатуры или диктофон, прослушивание слова активации приостанавливается, в том числе в фоновых скриптах, и продолжается примерно через 2 секунды после окончания записи</string>
     <string name="settings_resident_broadcast_all">Рассылать и другим приложениям</string>
     <string name="settings_resident_broadcast_all_summary">\"Отправить широковещательное сообщение\" по умолчанию получает только AutoJs6. Если включить, его смогут получить любые приложения, вместе со словом активации</string>
     <string name="settings_resident_charging">Слушать только во время зарядки</string>
@@ -468,6 +473,7 @@
     <string name="tryout_loading">Загрузка модели</string>
     <string name="tryout_microphone_body">Диктовка и слова активации записывают звук через микрофон 3-Macaw Speech.</string>
     <string name="tryout_microphone_busy">Микрофон занят другим сеансом</string>
+    <string name="tryout_microphone_other_app">Микрофон занят другим приложением</string>
     <string name="tryout_microphone_title">Нужно разрешение на микрофон</string>
     <string name="tryout_model">Модель</string>
     <string name="tryout_no_model_body">Модели можно загрузить на главном экране.</string>
@@ -565,6 +571,8 @@
     <string name="voice_input_no_model_body">Загрузите модель распознавания на главном экране 3-Macaw Speech и повторите попытку.</string>
     <string name="voice_input_no_model_title">Модель распознавания не установлена</string>
     <string name="voice_input_open_settings">Открыть настройки приложения</string>
+    <string name="voice_input_other_app_body">Микрофон занят другим приложением, например диктофоном или звонком, поэтому диктовка вас не слышит. Повторите попытку, когда оно закончит.</string>
+    <string name="voice_input_other_app_title">Другое приложение ведёт запись</string>
     <string name="voice_input_recognizing">Распознавание</string>
     <string name="voice_input_speak_now">Говорите</string>
     <string name="voice_input_stop">Остановить</string>

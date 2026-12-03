@@ -134,14 +134,15 @@ internal object RecognitionPolicy {
 
     /**
      * D56: the error code for a contract error: no microphone permission is `ERROR_INSUFFICIENT_PERMISSIONS`, a busy
-     * microphone `ERROR_RECOGNIZER_BUSY`, a failure while recording `ERROR_AUDIO`, invalid options from the caller's
+     * microphone `ERROR_RECOGNIZER_BUSY`, another app recording (roadmap P15.4.2) and a failure while recording `ERROR_AUDIO`, invalid options from the caller's
      * intent `ERROR_CLIENT`, a missing model and every other failure the service's (`ERROR_SERVER`).
-     * zh-CN: D56: 契约错误码对应的错误码: 无麦克风权限为 `ERROR_INSUFFICIENT_PERMISSIONS`, 麦克风被占用为 `ERROR_RECOGNIZER_BUSY`, 录音中的失败为
-     * `ERROR_AUDIO`, 调用方 Intent 导致的无效选项为 `ERROR_CLIENT`, 缺模型及其他失败属于服务端 (`ERROR_SERVER`).
+     * zh-CN: D56: 契约错误码对应的错误码: 无麦克风权限为 `ERROR_INSUFFICIENT_PERMISSIONS`, 麦克风被占用为 `ERROR_RECOGNIZER_BUSY`, 别的应用正在录音 (路线图 P15.4.2) 与录音中的
+     * 失败为 `ERROR_AUDIO`, 调用方 Intent 导致的无效选项为 `ERROR_CLIENT`, 缺模型及其他失败属于服务端 (`ERROR_SERVER`).
      */
     fun error(code: String?, recording: Boolean): Int = when (code) {
         SpeechErrorCodes.PERMISSION_DENIED -> SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
         SpeechErrorCodes.SESSION_BUSY -> SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+        SpeechErrorCodes.MICROPHONE_BUSY -> SpeechRecognizer.ERROR_AUDIO
         SpeechErrorCodes.INVALID_OPTIONS -> SpeechRecognizer.ERROR_CLIENT
         SpeechErrorCodes.ENGINE_FAILED -> if (recording) SpeechRecognizer.ERROR_AUDIO else SpeechRecognizer.ERROR_SERVER
         else -> SpeechRecognizer.ERROR_SERVER

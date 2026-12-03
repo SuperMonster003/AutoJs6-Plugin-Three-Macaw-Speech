@@ -72,6 +72,12 @@ class ResidentWakeService : Service() {
     private var deadline: Long? = null
     private var state = ResidentNotifications.State.LOADING
     private var sessionError: String? = null
+
+    /**
+     * Why the wake session holds its microphone (roadmap P15.4.3, P15.4.4: `script` or `app`), from its paused / resumed
+     * events, else null. zh-CN: 唤醒会话暂停录音的原因 (路线图 P15.4.3, P15.4.4: `script` 或 `app`), 来自其 paused / resumed 事件; 否则为 null.
+     */
+    private var hold: String? = null
     private var stopping = false
 
     /** Plugged into power; follows the power broadcasts while the service runs (D77). zh-CN: 接着电源; 服务运行期间跟随电源广播 (D77). */
@@ -249,6 +255,7 @@ class ResidentWakeService : Service() {
         keyword = settings.keywords.first()
         sessionError = null
         state = ResidentNotifications.State.LOADING
+        hold = null
         notifyState()
         tail.clear()
         session = try {
@@ -261,6 +268,27 @@ class ResidentWakeService : Service() {
             null
         }
         if (session != null) Log.i(TAG, "Wake session opened (${settings.keywords.size} wake words, ${if (visible) "visible" else "background"})")
+        // A script paused the resident wake word before it opened, even while it was off (D277).
+        if (ResidentPause.paused) followPause()
+    }
+
+    /**
+     * Follows the pause of scripts (`ResidentPause`, roadmap D277): the wake session stops or starts recording. Without a
+     * session (not charging, waiting for a tap) the next session follows when it opens. Main thread.
+     * zh-CN: 跟随脚本的暂停 (`ResidentPause`, 路线图 D277): 唤醒会话停止或开始录音. 没有会话时 (未充电, 等待点按) 由下一个打开的会话跟随. 主线程.
+     */
+    internal fun followPause() {
+        val current = session ?: return
+        val paused = ResidentPause.paused
+        runCatching { if (paused) current.pause(null) else current.resume(null) }
+            .onFailure { Log.w(TAG, "The wake session did not follow the pause: ${it.javaClass.simpleName}") }
+    }
+
+    /** The state of a ready wake session. zh-CN: 已就绪的唤醒会话的状态. */
+    private fun listeningState(): ResidentNotifications.State = when (hold) {
+        null -> ResidentNotifications.State.WAITING
+        SpeechContract.PAUSE_REASON_APP -> ResidentNotifications.State.YIELDED
+        else -> ResidentNotifications.State.SCRIPT_PAUSED
     }
 
     /**
@@ -362,7 +390,7 @@ class ResidentWakeService : Service() {
     /** The wake events arrive on the ASR thread (in process) and are posted to the main thread. zh-CN: 唤醒事件在 ASR 线程上到达, 投递到主线程. */
     private inner class WakeEvents(private val gen: Int) : ISpeechWakeCallback.Stub() {
         override fun onReady(info: Bundle?) = post {
-            state = ResidentNotifications.State.WAITING
+            state = listeningState()
             notifyState()
         }
 
@@ -371,9 +399,21 @@ class ResidentWakeService : Service() {
             post { onHit(spotted) }
         }
 
-        override fun onPaused(info: Bundle?) = Unit
+        // Roadmap P15.4.3, P15.4.4: a script's pause or a yield to another app (a takeover by the plugin itself is silent).
+        override fun onPaused(info: Bundle?) {
+            val reason = info?.getString(SpeechResultKeys.REASON) ?: SpeechContract.PAUSE_REASON_SCRIPT
+            post { follow(reason) }
+        }
 
-        override fun onResumed(info: Bundle?) = Unit
+        override fun onResumed(info: Bundle?) = post { follow(null) }
+
+        private fun follow(reason: String?) {
+            hold = reason
+            if (state != ResidentNotifications.State.LOADING) {
+                state = listeningState()
+                notifyState()
+            }
+        }
 
         override fun onWarning(warning: Bundle?) {
             val code = warning?.getString(SpeechContract.KEY_ERROR_CODE)

@@ -82,14 +82,18 @@ internal object ThreeMacawSpeechContract {
      * events), which a host counts only when it agreed on version 3. `speechTimestamps` (roadmap P15.3.3, D263: the
      * option `timestamps` of `recognizeFile`, `openSession` and `thenListen`, giving the segments and finals their word
      * times) joined version 3 before its first release; the host sends the option only to a plugin that lists it.
+     * `speechPause` (roadmap P15.4.3, D275, D277: `pause()` / `resume()` of the wake sessions and of the resident wake words)
+     * and `speechAutoYield` (roadmap P15.4.4, D278, D279: the option and switch `autoYield`) joined version 3 in 1.7.0.
      * zh-CN: 契约版本 3 增加 `speechPrepare` (路线图 P11.2, D193: `prepare`, `release` 与听写 / 唤醒会话的 `keepLoaded`), `speechResident`
      * (路线图 P11.3.4: 供脚本使用的常驻唤醒词及其命中) 与 `speechBackgroundWake` (路线图 P11.4.1, D190: 唤醒会话的 `background` 及其 paused /
      * resumed 事件), 宿主只在商定版本 3 时才计入. `speechTimestamps` (路线图 P15.3.3, D263: `recognizeFile`, `openSession` 与 `thenListen` 的选项
-     * `timestamps`, 为各段与 `final` 给出字词时间) 在版本 3 首次发布之前加入; 宿主只把该选项发给列出它的插件.
+     * `timestamps`, 为各段与 `final` 给出字词时间) 在版本 3 首次发布之前加入; 宿主只把该选项发给列出它的插件. `speechPause` (路线图 P15.4.3, D275,
+     * D277: 唤醒会话与常驻唤醒词的 `pause()` / `resume()`) 与 `speechAutoYield` (路线图 P15.4.4, D278, D279: 选项与开关 `autoYield`) 于 1.7.0
+     * 加入版本 3.
      */
     val FEATURES: List<String> = listOf(
         "models", "asr", "asrStreaming", "vad", "kws", "tts", "ttsSystemEngine", "audioDecode", "speaker", "diarization", "languageId", "audioTagging",
-        "speechPrepare", "speechResident", "speechBackgroundWake", "speechTimestamps",
+        "speechPrepare", "speechResident", "speechBackgroundWake", "speechTimestamps", "speechPause", "speechAutoYield",
     )
 
     /**

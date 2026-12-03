@@ -205,6 +205,7 @@
     <string name="resident_overlay_skip">Plus tard</string>
     <string name="resident_overlay_title">Ouvrir le panneau depuis l\'arrière-plan</string>
     <string name="resident_paused">En pause hors charge; reprend une fois l\'appareil branché</string>
+    <string name="resident_paused_script">En pause à la demande d\'un script; reprend quand le script la lève ou se termine</string>
     <string name="resident_resume_text">Appuyez pour reprendre le mot de réveil permanent</string>
     <string name="resident_resume_title">Le mot de réveil permanent est en pause</string>
     <string name="resident_run_text">Mot de réveil \"%1$s\": %2$s</string>
@@ -221,11 +222,13 @@
     <string name="resident_stopped_keywords">Le modèle ne sait pas épeler l\'un des mots de réveil.</string>
     <string name="resident_stopped_microphone">Le micro n\'a pas pu être utilisé.</string>
     <string name="resident_stopped_model">Le modèle de mots de réveil manque ou n\'a pas pu être chargé.</string>
+    <string name="resident_stopped_other_app">Une autre application utilise le microphone.</string>
     <string name="resident_stopped_retry">Ouvrez les paramètres pour réessayer.</string>
     <string name="resident_stopped_title">Le mot de réveil permanent s\'est arrêté</string>
     <string name="resident_turn_off">Désactiver</string>
     <string name="resident_until">Désactivation à %1$s</string>
     <string name="resident_waiting">Dites %1$s pour ouvrir le panneau de dictée</string>
+    <string name="resident_yielded">Microphone cédé à une autre application qui enregistre; reprend quand elle s\'arrête</string>
     <string name="settings_about">À propos</string>
     <string name="settings_appearance">Apparence</string>
     <string name="settings_asr_model">Modèle de reconnaissance par défaut</string>
@@ -297,6 +300,8 @@
     <string name="settings_resident_action_notify">Notifier seulement</string>
     <string name="settings_resident_action_open">Ouvrir le panneau de dictée</string>
     <string name="settings_resident_action_script">Exécuter un script</string>
+    <string name="settings_resident_auto_yield">Céder le microphone quand une autre application enregistre</string>
+    <string name="settings_resident_auto_yield_summary">Pendant qu\'une autre application enregistre, par exemple la saisie vocale d\'un clavier ou un enregistreur, l\'écoute du mot de réveil se met en pause, y compris dans les scripts en arrière-plan, et reprend environ 2 secondes après son arrêt</string>
     <string name="settings_resident_broadcast_all">Diffuser aussi aux autres applications</string>
     <string name="settings_resident_broadcast_all_summary">\"Envoyer une diffusion\" ne s\'adresse qu\'à AutoJs6. Activé, toute application peut aussi la recevoir, mot de réveil compris</string>
     <string name="settings_resident_charging">Écouter uniquement pendant la charge</string>
@@ -468,6 +473,7 @@
     <string name="tryout_loading">Chargement du modèle</string>
     <string name="tryout_microphone_body">La dictée et les mots de réveil enregistrent le son avec le microphone de 3-Macaw Speech.</string>
     <string name="tryout_microphone_busy">Le microphone est utilisé par une autre session</string>
+    <string name="tryout_microphone_other_app">Le microphone est utilisé par une autre application</string>
     <string name="tryout_microphone_title">L\'autorisation du microphone est nécessaire</string>
     <string name="tryout_model">Modèle</string>
     <string name="tryout_no_model_body">Les modèles peuvent être téléchargés depuis l\'écran d\'accueil.</string>
@@ -565,6 +571,8 @@
     <string name="voice_input_no_model_body">Téléchargez un modèle de reconnaissance sur l\'écran d\'accueil de 3-Macaw Speech, puis réessayez.</string>
     <string name="voice_input_no_model_title">Aucun modèle de reconnaissance installé</string>
     <string name="voice_input_open_settings">Ouvrir les paramètres de l\'application</string>
+    <string name="voice_input_other_app_body">Une autre application, par exemple un enregistreur ou un appel, utilise le microphone, la dictée ne vous entend donc pas. Réessayez lorsqu\'elle aura terminé.</string>
+    <string name="voice_input_other_app_title">Une autre application enregistre</string>
     <string name="voice_input_recognizing">Reconnaissance en cours</string>
     <string name="voice_input_speak_now">Parlez maintenant</string>
     <string name="voice_input_stop">Arrêter</string>

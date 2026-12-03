@@ -113,6 +113,20 @@ class SpeechOptionsTest {
     }
 
     @Test
+    fun `autoYield and the contract version are read from contract version 3 on`() {
+        // Roadmap D272 / D279: MICROPHONE_BUSY answers version 3 only, and an absent autoYield follows the plugin setting.
+        val keywords = "keywords" to listOf(mapOf("keyword" to "a"))
+        assertEquals(SpeechContract.CALL_VERSION_1, SpeechOptions.listen(source()).callVersion)
+        assertEquals(SpeechContract.CALL_VERSION_3, SpeechOptions.listen(source("contractVersion" to 3)).callVersion)
+        assertNull(SpeechOptions.wake(source("contractVersion" to 2, keywords, "autoYield" to true)).autoYield)
+        assertNull(SpeechOptions.wake(source("contractVersion" to 3, keywords)).autoYield)
+        assertEquals(true, SpeechOptions.wake(source("contractVersion" to 3, keywords, "autoYield" to true)).autoYield)
+        assertEquals(false, SpeechOptions.wake(source("contractVersion" to 3, keywords, "autoYield" to false)).autoYield)
+        assertEquals(SpeechContract.CALL_VERSION_3, SpeechOptions.wake(source("contractVersion" to 3, keywords)).callVersion)
+        expect(SpeechErrorCodes.INVALID_OPTIONS) { SpeechOptions.wake(source("contractVersion" to 3, keywords, "autoYield" to "on")) }
+    }
+
+    @Test
     fun `keepLoaded and background refusals of contract version 3`() {
         val keywords = "keywords" to listOf(mapOf("keyword" to "a"))
         expect(SpeechErrorCodes.LIMIT_EXCEEDED) { SpeechOptions.listen(source("contractVersion" to 3, "keepLoaded" to 1441)) }

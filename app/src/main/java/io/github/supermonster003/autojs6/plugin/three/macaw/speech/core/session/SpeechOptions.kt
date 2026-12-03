@@ -47,6 +47,11 @@ data class ListenOptions(
     val keepLoaded: Int? = null,
     /** `timestamps` (roadmap P15.3, D256): every final carries its words. zh-CN: `timestamps` (路线图 P15.3, D256): 每个 final 带上其字词. */
     val timestamps: Boolean = false,
+    /**
+     * The contract version the request was stamped with; `MICROPHONE_BUSY` only answers version 3 (roadmap D272).
+     * zh-CN: 请求所带的契约版本; `MICROPHONE_BUSY` 只应答版本 3 (路线图 D272).
+     */
+    val callVersion: Int = SpeechContract.CALL_VERSION_1,
 ) {
     val isExternal: Boolean get() = source == SpeechContract.SOURCE_EXTERNAL
 }
@@ -87,6 +92,14 @@ data class WakeOptions(
      * zh-CN: 契约版本 3 的 `background` (路线图 D190): 会话作为 [SessionTable] 的后台持有者排队.
      */
     val background: Boolean = false,
+    /** See [ListenOptions.callVersion]. zh-CN: 见 [ListenOptions.callVersion]. */
+    val callVersion: Int = SpeechContract.CALL_VERSION_1,
+    /**
+     * `autoYield` of contract version 3 (roadmap D279): yield the microphone while another app records; null follows the
+     * plugin setting for a background session and is off for a foreground one.
+     * zh-CN: 契约版本 3 的 `autoYield` (路线图 D279): 其他应用录音时让出麦克风; null 表示后台会话按插件设置, 前台会话不让出.
+     */
+    val autoYield: Boolean? = null,
 )
 
 /**
@@ -190,6 +203,7 @@ object SpeechOptions {
             punctuation = boolean(given, SpeechOptionKeys.PUNCTUATION, label) ?: true,
             keepLoaded = keepLoaded(given, label),
             timestamps = boolean(given, SpeechOptionKeys.TIMESTAMPS, label) ?: false,
+            callVersion = callVersion(given),
         )
     }
 
@@ -269,6 +283,8 @@ object SpeechOptions {
             keywords, model(given, "options"), interval, thenListen,
             keepLoaded = keepLoaded(given, "options"),
             background = version3 && boolean(given, SpeechOptionKeys.BACKGROUND, "options") == true,
+            callVersion = callVersion(given),
+            autoYield = if (version3) boolean(given, SpeechOptionKeys.AUTO_YIELD, "options") else null,
         )
     }
 

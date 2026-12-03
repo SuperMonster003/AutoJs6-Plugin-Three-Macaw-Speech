@@ -18,6 +18,7 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.resident.Resi
  *
  *     am start -n <package>/.ResidentDebugActivity --es resident on|off [--es keywords "a|b"] [--ei keywordCount 10] [--es rules <JSON>] [--ez broadcastToAll true] [--ez chargingOnly true]
  *         [--es duration 10|30|60|always] [--ez readAloud false] [--ez powerSaving false] [--es power off|gate|vad|step|both|setting]
+ *         [--ez autoYield false]
  *
  * The options are stored before the switch, also with `off`, so that a run can put back what it changed. `power` picks a
  * measured variant of roadmap P8.1.1 for the wake sessions of this process (`setting`: the stored `powerSaving` decides).
@@ -55,6 +56,7 @@ class ResidentDebugActivity : Activity() {
             if (intent.hasExtra(EXTRA_BROADCAST_TO_ALL)) next = next.copy(broadcastToAll = intent.getBooleanExtra(EXTRA_BROADCAST_TO_ALL, false))
             intent.getStringExtra(EXTRA_DURATION)?.let { next = next.copy(duration = ListeningDuration.of(it)) }
             if (intent.hasExtra(EXTRA_POWER_SAVING)) next = next.copy(powerSaving = intent.getBooleanExtra(EXTRA_POWER_SAVING, true))
+            if (intent.hasExtra(EXTRA_AUTO_YIELD)) next = next.copy(autoYield = intent.getBooleanExtra(EXTRA_AUTO_YIELD, true))
             next
         }
         intent.getStringExtra(EXTRA_POWER)?.let { name ->
@@ -78,6 +80,9 @@ class ResidentDebugActivity : Activity() {
         const val EXTRA_DURATION = "duration"
         const val EXTRA_POWER_SAVING = "powerSaving"
         const val EXTRA_POWER = "power"
+
+        /** `--ez autoYield false` (roadmap P15.4.4, D279): the switch of yielding to other apps. zh-CN: 让出给其他应用的开关. */
+        const val EXTRA_AUTO_YIELD = "autoYield"
 
         /**
          * `--ei keywordCount <n>` (roadmap P11.3.5, D188): the two default words, then words the model spells, n in all.

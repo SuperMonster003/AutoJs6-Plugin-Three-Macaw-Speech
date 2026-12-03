@@ -11,14 +11,17 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.Au
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.AudioCaptures
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.AudioInput
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.EarlyAudio
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.ForeignRecordings
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.MicrophoneSource
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.model.InstalledModel
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.runtime.EngineCache
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.runtime.EngineLeases
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.runtime.KeywordEngine
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.runtime.SherpaEngines
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.AppYield
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.DictationEvents
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.DictationSession
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.MicrophoneTrouble
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.SessionState
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.SessionTable
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.SpeechWarning
@@ -31,9 +34,13 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.
 import org.autojs.plugin.speech.api.ISpeechSession
 import org.autojs.plugin.speech.api.ISpeechSessionCallback
 import org.autojs.plugin.speech.api.ISpeechWakeCallback
+import org.autojs.plugin.speech.api.SpeechContract
 import org.autojs.plugin.speech.api.SpeechErrorCodes
 import org.autojs.plugin.speech.api.SpeechLimits
 import java.io.Closeable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -305,23 +312,75 @@ internal abstract class SessionBinder(
      */
     protected open fun openCapture(listener: MicrophoneSource.Listener, frameSamples: Int): AudioCapture = AudioCaptures.open(listener, attribution, frameSamples)
 
-    /** Starts recording into [accept] (ASR thread). zh-CN: 开始录音并交给 [accept] (ASR 线程). */
+    /**
+     * The contract version the request was stamped with: `MICROPHONE_BUSY` only answers version 3 (roadmap D272).
+     * zh-CN: 请求所带的契约版本: `MICROPHONE_BUSY` 只应答版本 3 (路线图 D272).
+     */
+    protected open val callVersion: Int get() = SpeechContract.CALL_VERSION_1
+
+    /**
+     * The session would yield to another app now instead of failing (roadmap D278): a wake session with `autoYield`
+     * outside a `thenListen` round. ASR thread. zh-CN: 会话此刻会让给其他应用而不是报错 (路线图 D278): 开着 `autoYield` 且不在
+     * `thenListen` 轮次中的唤醒会话. ASR 线程.
+     */
+    protected open fun canYieldToApp(): Boolean = false
+
+    /** Another app holds the microphone: the session yields to it (ASR thread). zh-CN: 其他应用占着麦克风: 会话让给它 (ASR 线程). */
+    protected open fun yieldToApp() = Unit
+
+    /** The microphone and the slot were freed (ASR thread, once). zh-CN: 麦克风与准入位置已释放 (ASR 线程, 一次). */
+    protected open fun onMicrophoneFreed() = Unit
+
+    /**
+     * Starts recording into [accept] (ASR thread). A recorder that does not open while another app records fails with
+     * `MICROPHONE_BUSY` (version 3) or makes a session that yields to other apps yield (roadmap D272, D278).
+     * zh-CN: 开始录音并交给 [accept] (ASR 线程). 有其他应用在录音而录音器打不开时以 `MICROPHONE_BUSY` (版本 3) 失败, 会让给其他应用的会话则让出
+     * (路线图 D272, D278).
+     */
     protected fun startMicrophone() {
-        val source = openCapture(object : MicrophoneSource.Listener {
+        lateinit var source: AudioCapture
+        source = openCapture(object : MicrophoneSource.Listener {
             override fun onAudio(samples: FloatArray) = enqueue(samples, microphone = true)
 
             override fun onSilenced(silenced: Boolean) {
-                if (!silenced) return
-                onAsr {
-                    warn(SpeechErrorCodes.PERMISSION_DENIED, "Android silences the microphone of 3-Macaw Speech: it has no microphone capability while AutoJs6 is in the background without one")
-                }
+                if (silenced) onAsr { silenced(source) }
             }
 
             override fun onFailure(error: SpeechException) = onAsr { fail(error.code, error.message ?: error.code) }
         }, frameSamples)
-        source.start()
+        try {
+            source.start()
+        } catch (e: SpeechException) {
+            if (e.code != SpeechErrorCodes.ENGINE_FAILED) throw e
+            val verdict = trouble(MicrophoneTrouble.Problem.OPEN_FAILED, e.code, e.message ?: e.code)
+            if (verdict.action == MicrophoneTrouble.Action.YIELD) {
+                Log.i(TAG, "The microphone did not open while another app records; the session yields to it")
+                yieldToApp()
+                return
+            }
+            throw SpeechException(verdict.code, verdict.message, e)
+        }
         microphone = source
     }
+
+    /**
+     * Android silences the recording of [source] (roadmap D272): the old warning without another app, `MICROPHONE_BUSY`
+     * or a yield while one records. ASR thread. zh-CN: Android 让 [source] 的录音静默 (路线图 D272): 没有其他应用时是原来的警告, 有其他应用
+     * 在录音时是 `MICROPHONE_BUSY` 或让出. ASR 线程.
+     */
+    private fun silenced(source: AudioCapture) {
+        if (isEnded || microphone !== source) return
+        val verdict = trouble(MicrophoneTrouble.Problem.SILENCED, SpeechErrorCodes.PERMISSION_DENIED, SILENCED_WITHOUT_CAPABILITY)
+        if (verdict.action == MicrophoneTrouble.Action.YIELD) {
+            Log.i(TAG, "Android silences the microphone while another app records; the session yields to it")
+            yieldToApp()
+        } else {
+            warn(verdict.code, verdict.message)
+        }
+    }
+
+    private fun trouble(problem: MicrophoneTrouble.Problem, code: String, message: String): MicrophoneTrouble.Verdict =
+        MicrophoneTrouble.decide(problem, runtime.foreignRecordings.activeNow(), callVersion, canYieldToApp(), code, message)
 
     /** Stops recording; frames already queued still reach [accept] (ASR thread). zh-CN: 停止录音; 已排队的帧仍会交给 [accept] (ASR 线程). */
     protected fun stopMicrophone() {
@@ -368,17 +427,46 @@ internal abstract class SessionBinder(
 
     protected fun onAsr(block: () -> Unit) {
         try {
-            runtime.asr.execute {
-                try {
-                    block()
-                } catch (t: Throwable) {
-                    Log.e(TAG, "Session task failed", t)
-                    runCatching { failSession(SpeechErrorCodes.INTERNAL, t.message ?: t.javaClass.simpleName) }
-                    cleanup()
-                }
-            }
-        } catch (e: java.util.concurrent.RejectedExecutionException) {
+            runtime.asr.execute(guarded(block))
+        } catch (e: RejectedExecutionException) {
             Log.w(TAG, "ASR thread is gone: $e")
+        }
+    }
+
+    /** [onAsr] after [delayMillis]; null when the ASR thread is gone. zh-CN: [delayMillis] 之后的 [onAsr]; ASR 线程已不在时为 null. */
+    protected fun onAsrAfter(delayMillis: Long, block: () -> Unit): ScheduledFuture<*>? = try {
+        runtime.asr.schedule(guarded(block), delayMillis, TimeUnit.MILLISECONDS)
+    } catch (e: RejectedExecutionException) {
+        Log.w(TAG, "ASR thread is gone: $e")
+        null
+    }
+
+    /**
+     * Runs [block] on the ASR thread and waits for it, at most [AWAIT_MILLIS] (a Binder entry whose answer must see the
+     * change, roadmap D275). zh-CN: 在 ASR 线程上运行 [block] 并等待, 最多 [AWAIT_MILLIS] (其应答必须体现改动的 Binder 入口, 路线图 D275).
+     */
+    protected fun awaitAsr(block: () -> Unit) {
+        if (Thread.currentThread().name == SpeechRuntime.ASR_THREAD) {
+            guarded(block).run()
+            return
+        }
+        val done = CountDownLatch(1)
+        try {
+            runtime.asr.execute(guarded { try { block() } finally { done.countDown() } })
+        } catch (e: RejectedExecutionException) {
+            Log.w(TAG, "ASR thread is gone: $e")
+            return
+        }
+        if (!done.await(AWAIT_MILLIS, TimeUnit.MILLISECONDS)) Log.w(TAG, "The ASR thread did not answer within $AWAIT_MILLIS ms")
+    }
+
+    private fun guarded(block: () -> Unit) = Runnable {
+        try {
+            block()
+        } catch (t: Throwable) {
+            Log.e(TAG, "Session task failed", t)
+            runCatching { failSession(SpeechErrorCodes.INTERNAL, t.message ?: t.javaClass.simpleName) }
+            cleanup()
         }
     }
 
@@ -398,6 +486,7 @@ internal abstract class SessionBinder(
         microphone = null
         if (foreground) MicrophoneService.release(this)
         runtime.sessions.release(slot)
+        onMicrophoneFreed()
     }
 
     /** Releases everything the session held; runs once, on the ASR thread. zh-CN: 释放会话持有的一切; 只在 ASR 线程上运行一次. */
@@ -430,6 +519,16 @@ internal abstract class SessionBinder(
 
     override fun isActive(): Boolean = !isEnded
 
+    /**
+     * `pause()` / `resume()` of contract version 3 are for wake sessions (roadmap D275); the host never sends them to a
+     * dictation. zh-CN: 契约版本 3 的 `pause()` / `resume()` 只用于唤醒会话 (路线图 D275); 宿主从不对听写会话调用.
+     */
+    override fun pause(options: Bundle?): Bundle =
+        SpeechBundles.failure(SpeechErrorCodes.INVALID_OPTIONS, "pause() is for wake sessions", SpeechContract.CALL_VERSION_3)
+
+    override fun resume(options: Bundle?): Bundle =
+        SpeechBundles.failure(SpeechErrorCodes.INVALID_OPTIONS, "resume() is for wake sessions", SpeechContract.CALL_VERSION_3)
+
     protected fun closed(): Nothing = throw SpeechBundles.thrown(SpeechErrorCodes.SESSION_CLOSED, "The session has ended")
 
     companion object {
@@ -438,6 +537,9 @@ internal abstract class SessionBinder(
         /** About 16 s of 16 kHz audio queued for the ASR thread. zh-CN: 排给 ASR 线程的约 16 秒 16 kHz 音频. */
         const val MAX_PENDING_SAMPLES = 256_000L
         private const val FEED_WAIT_MILLIS = 25_000L
+        private const val AWAIT_MILLIS = 3_000L
+        private const val SILENCED_WITHOUT_CAPABILITY =
+            "Android silences the microphone of 3-Macaw Speech: it has no microphone capability while AutoJs6 is in the background without one"
     }
 }
 
@@ -454,8 +556,11 @@ internal class DictationBinder(
     attribution: Context?,
     private val recordingStarted: (() -> Unit)? = null,
     keep: KeepLoaded? = null,
+    private val requestVersion: Int = SpeechContract.CALL_VERSION_1,
     makeSession: (DictationEvents) -> DictationSession,
 ) : SessionBinder(runtime, slot, listOf(callback.asBinder()), attribution, keep) {
+
+    override val callVersion: Int get() = requestVersion
 
     private val session: DictationSession = makeSession(CallbackDictationEvents(callback, beforeEnd = { freeMicrophone() }, leaseId = { keptLease() }) { binderDied() })
     private val early = EarlyAudio()
@@ -562,6 +667,8 @@ internal class WakeBinder(
     private val power: WakePower = WakePower.OFF,
     private val tail: AudioTail? = null,
     keep: KeepLoaded? = null,
+    private val requestVersion: Int = SpeechContract.CALL_VERSION_1,
+    autoYield: Boolean = false,
     makeSession: (WakeEvents, DictationEvents?) -> WakeSession,
 ) : SessionBinder(runtime, slot, listOfNotNull(callback.asBinder(), listenCallback?.asBinder()), keep = keep), SessionTable.Yielding {
 
@@ -579,6 +686,22 @@ internal class WakeBinder(
     /** The script saw `paused` and not yet `resumed` (ASR thread). zh-CN: 脚本已收到 `paused` 而尚未收到 `resumed` (ASR 线程). */
     private var pauseReported = false
 
+    /** The hold the resident wake word's service last heard (ASR thread). zh-CN: 常驻唤醒的服务最近收到的保持 (ASR 线程). */
+    private var reportedHold: String? = null
+
+    /**
+     * Yielding to other apps (roadmap D278), null without `autoYield`. ASR thread.
+     * zh-CN: 让给其他应用 (路线图 D278), 没有 `autoYield` 时为 null. ASR 线程.
+     */
+    private val appYield: AppYield? = if (autoYield) AppYield() else null
+    private val foreignListener = ForeignRecordings.Listener { active -> onAsr { foreignRecording(active) } }
+    private val watchLock = Any()
+    private var watching = false
+    private var unwatched = false
+
+    @Volatile
+    private var lift: ScheduledFuture<*>? = null
+
     /** A `thenListen` round of this background holder holds the microphone (D229, ASR thread). zh-CN: 本后台持有者的 `thenListen` 轮次占用麦克风. */
     private var rounding = false
 
@@ -586,11 +709,15 @@ internal class WakeBinder(
 
     override val frameSamples: Int get() = power.frameSamples
 
+    override val callVersion: Int get() = requestVersion
+
     fun open(keywordModel: InstalledModel, buffer: String, listenModel: InstalledModel?) {
         link()
         // The resident wake word runs inside its own microphone foreground service (roadmap D75).
         if (foreground) holdForeground()
         runtime.sessions.yieldable(slot, this)
+        // Before the models load: a session opened while another app records starts yielding (roadmap D278).
+        if (appYield != null) onAsr { watchOtherApps() }
         val listen = session.options.thenListen
         loadThen({
             val acquired = ArrayList<EngineCache.Lease<out Closeable>>()
@@ -623,9 +750,10 @@ internal class WakeBinder(
             )
             val readyAt = SystemClock.elapsedRealtime()
             // A takeover that came while the models loaded keeps the microphone until it is released (D57); a background
-            // session reserved while the microphone was in use starts paused and says so after its ready (D190).
+            // session reserved while the microphone was in use starts paused and says so after its ready (D190), as does a
+            // session held meanwhile (D275, D278).
             if (!session.isEnded && !session.suspended) startMicrophone()
-            if (session.suspended) reportPause(pauseReason)
+            if (session.suspended) syncReport(session.holdReasons.firstOrNull() ?: pauseReason)
             logStartup(session.id, readyAt, if (recording) SystemClock.elapsedRealtime() else null)
         }
     }
@@ -648,19 +776,34 @@ internal class WakeBinder(
         Log.i(TAG, "Wake session ${session.id} yields the microphone (${if (slot.background) "background, " else ""}$reason)")
         onAsr {
             stopMicrophone()
-            reportPause(reason)
+            syncReport(reason)
         }
         return true
     }
 
+    /**
+     * The session that [reason] names ended. A hold of D275 / D278 keeps the session paused (roadmap D276), without
+     * `resumed`. zh-CN: [reason] 所指的会话已结束. D275 / D278 的保持使会话继续暂停 (路线图 D276), 不发 `resumed`.
+     */
     override fun resumeMicrophone(reason: String) = onAsr {
         if (session.isEnded) return@onAsr
-        session.resumeAfterTakeover()
-        // The audio before the takeover belongs to nobody who could say the wake word now (roadmap D139).
-        tail?.clear()
+        if (!session.resumeAfterTakeover()) {
+            Log.i(TAG, "Wake session ${session.id} stays paused after $reason (${session.holdReasons.joinToString()})")
+            return@onAsr
+        }
         Log.i(TAG, "Wake session ${session.id} resumes after $reason")
-        reportResume(reason)
-        if (session.state != SessionState.ACTIVE || recording) return@onAsr
+        recordAgain(reason)
+    }
+
+    /**
+     * Records and spots again once every pause was lifted, for [reason] (ASR thread). The audio before the pause belongs
+     * to nobody who could say the wake word now (roadmap D139).
+     * zh-CN: 全部暂停解除后因 [reason] 重新录音与检测 (ASR 线程). 暂停之前的音频不属于此刻可能说出唤醒词的人 (路线图 D139).
+     */
+    private fun recordAgain(reason: String) {
+        tail?.clear()
+        syncReport(reason)
+        if (session.state != SessionState.ACTIVE || recording) return
         try {
             startMicrophone()
         } catch (e: SpeechException) {
@@ -669,19 +812,148 @@ internal class WakeBinder(
     }
 
     /**
-     * `paused` for a background session the script sees as ready (roadmap D190); once until `resumed`. ASR thread.
-     * zh-CN: 已就绪的后台会话的 `paused` (路线图 D190); 在 `resumed` 之前只发一次. ASR 线程.
+     * `paused` / `resumed` on the change between recording and not recording, with the [reason] that caused it (roadmap
+     * D190, D275), once the script saw the session ready. A background session reports every pause, a foreground one only
+     * the holds of `script` and `app` (the takeovers of D57 stay silent). The resident wake word's own service hears the
+     * first hold whenever it changes, for its notification. ASR thread.
+     * zh-CN: 在录音与不录音之间转换时发 `paused` / `resumed`, [reason] 为引起转换的来源 (路线图 D190, D275), 只在脚本已见到就绪之后发. 后台会话报告
+     * 每一次暂停, 前台会话只报告 `script` 与 `app` 的保持 (D57 的接管仍不发). 常驻唤醒自己的服务在第一个保持改变时收到它, 用于通知. ASR 线程.
      */
-    private fun reportPause(reason: String) {
-        if (!slot.background || session.state != SessionState.ACTIVE || pauseReported) return
-        pauseReported = true
-        wakeEvents.paused(reason)
+    private fun syncReport(reason: String) {
+        if (session.state != SessionState.ACTIVE) return
+        if (slot.resident) {
+            val hold = session.holdReasons.firstOrNull()
+            if (hold == reportedHold) return
+            reportedHold = hold
+            if (hold != null) wakeEvents.paused(hold) else wakeEvents.resumed(reason)
+            return
+        }
+        val paused = if (slot.background) session.suspended else session.held
+        if (paused == pauseReported) return
+        pauseReported = paused
+        if (paused) wakeEvents.paused(reason) else wakeEvents.resumed(reason)
     }
 
-    private fun reportResume(reason: String) {
-        if (!pauseReported) return
-        pauseReported = false
-        wakeEvents.resumed(reason)
+    /**
+     * Holds the session for [reason] (roadmap D275, D278): stops the recording (a background session leaves the shared
+     * recording), keeps the microphone foreground service and lends the microphone of the table to any new reservation.
+     * False after the end and while a `thenListen` round runs. ASR thread.
+     * zh-CN: 因 [reason] 保持暂停 (路线图 D275, D278): 停止录音 (后台会话退出共用录音), 保留麦克风前台服务, 并把会话表的麦克风借给任何新的预留.
+     * 会话结束后或 `thenListen` 轮次进行中返回 false. ASR 线程.
+     */
+    private fun holdFor(reason: String): Boolean {
+        if (!session.hold(reason)) return false
+        stopMicrophone()
+        runtime.sessions.setHeld(slot, true)
+        Log.i(TAG, "Wake session ${session.id} is held ($reason)")
+        syncReport(reason)
+        return true
+    }
+
+    /** Lifts the hold of [reason]; records again when nothing else pauses the session. ASR thread. zh-CN: 解除 [reason] 的保持; 没有其他暂停时重新录音. ASR 线程. */
+    private fun releaseHold(reason: String) {
+        val free = session.release(reason)
+        runtime.sessions.setHeld(slot, session.held)
+        if (free) {
+            Log.i(TAG, "Wake session ${session.id}: the hold of $reason is lifted")
+            recordAgain(reason)
+        } else {
+            syncReport(reason)
+        }
+    }
+
+    /**
+     * `pause()` (roadmap D275): a `thenListen` round in progress ends first with its final, then the session is held for
+     * `script`. ASR thread. zh-CN: `pause()` (路线图 D275): 进行中的 `thenListen` 轮次先以其定稿结束, 再因 `script` 保持暂停. ASR 线程.
+     */
+    private fun pauseForScript() {
+        if (session.currentRound != null) {
+            session.finishRound(discard = false)
+            syncRound()
+        }
+        holdFor(SpeechContract.PAUSE_REASON_SCRIPT)
+    }
+
+    override fun pause(options: Bundle?): Bundle = scripted { pauseForScript() }
+
+    override fun resume(options: Bundle?): Bundle = scripted { releaseHold(SpeechContract.PAUSE_REASON_SCRIPT) }
+
+    /** A call after the end does nothing and fails nothing (roadmap D275). zh-CN: 结束后的调用不做事也不报错 (路线图 D275). */
+    private fun scripted(block: () -> Unit): Bundle {
+        if (!session.isEnded) awaitAsr { if (!session.isEnded) block() }
+        return SpeechBundles.answer(SpeechContract.CALL_VERSION_3)
+    }
+
+    /**
+     * Starts watching the recordings of other apps (roadmap D278), never after the microphone was freed. ASR thread.
+     * zh-CN: 开始观察其他应用的录音 (路线图 D278), 麦克风释放之后不再开始. ASR 线程.
+     */
+    private fun watchOtherApps() {
+        if (appYield == null || session.isEnded) return
+        val active = synchronized(watchLock) {
+            if (watching || unwatched) return
+            watching = true
+            runtime.foreignRecordings.subscribe(foreignListener)
+        }
+        if (active) foreignRecording(true)
+    }
+
+    /** Another app started recording ([active]) or every one stopped. ASR thread. zh-CN: 其他应用开始录音 ([active]) 或全部停止. ASR 线程. */
+    private fun foreignRecording(active: Boolean) {
+        val yielding = appYield ?: return
+        if (session.isEnded) return
+        applyYield(yielding.observe(active, SystemClock.elapsedRealtime(), canHold = session.currentRound == null))
+    }
+
+    /** Applies [step] and schedules the pending lift. ASR thread. zh-CN: 执行 [step] 并安排待执行的解除. ASR 线程. */
+    private fun applyYield(step: AppYield.Step) {
+        when (step) {
+            AppYield.Step.HOLD -> holdFor(SpeechContract.PAUSE_REASON_APP)
+            AppYield.Step.LIFT -> releaseHold(SpeechContract.PAUSE_REASON_APP)
+            AppYield.Step.NONE -> Unit
+        }
+        lift?.cancel(false)
+        lift = null
+        val yielding = appYield ?: return
+        val at = yielding.liftAt() ?: return
+        lift = onAsrAfter((at - SystemClock.elapsedRealtime()).coerceAtLeast(0)) {
+            if (!session.isEnded) applyYield(yielding.due(SystemClock.elapsedRealtime()))
+        }
+    }
+
+    /** A round ended while another app records: the session yields now (roadmap D278). zh-CN: 轮次结束时其他应用仍在录音: 会话此刻让出 (路线图 D278). */
+    private fun retryYield() {
+        val yielding = appYield ?: return
+        if (!yielding.foreign || yielding.held || session.currentRound != null || session.isEnded) return
+        applyYield(yielding.retry(SystemClock.elapsedRealtime()))
+    }
+
+    override fun canYieldToApp(): Boolean = appYield != null && session.currentRound == null
+
+    /**
+     * The recording did not open, or Android silenced it, while another app records (roadmap D272, D278). When the watcher
+     * already saw that app stop, the debounce starts at once, so the session tries again instead of waiting for a change
+     * that already happened. ASR thread.
+     * zh-CN: 有其他应用在录音时录音打不开或被 Android 静音 (路线图 D272, D278). 观察者已看到那个应用停止时立即开始防抖计时, 会话会再试, 而不是等待
+     * 已经发生过的变化. ASR 线程.
+     */
+    override fun yieldToApp() {
+        val yielding = appYield ?: return
+        stopMicrophone()
+        applyYield(yielding.observe(true, SystemClock.elapsedRealtime()))
+        if (!runtime.foreignRecordings.watchedActive) foreignRecording(false)
+    }
+
+    /** Any thread: the session may end on a binder thread. zh-CN: 任意线程: 会话可能在 Binder 线程上结束. */
+    override fun onMicrophoneFreed() {
+        lift?.cancel(false)
+        lift = null
+        synchronized(watchLock) {
+            unwatched = true
+            if (!watching) return
+            watching = false
+            runtime.foreignRecordings.unsubscribe(foreignListener)
+        }
     }
 
     /**
@@ -713,6 +985,7 @@ internal class WakeBinder(
         tail?.write(samples)
         session.accept(samples)
         syncRound()
+        retryYield()
         val current = gate ?: return
         // Every 5 minutes of audio: how much of it the spotter decoded, for the device runs (roadmap P8.1).
         if (current.heard - gateLogged >= GATE_LOG_SAMPLES) {
@@ -739,6 +1012,7 @@ internal class WakeBinder(
     override fun finishRound(discard: Boolean) = onAsr {
         session.finishRound(discard)
         syncRound()
+        retryYield()
         if (session.isEnded) cleanup()
     }
 }
