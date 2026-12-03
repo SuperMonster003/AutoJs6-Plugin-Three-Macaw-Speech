@@ -342,14 +342,16 @@ internal class SpeechRuntime private constructor(val context: Context) {
         is OnlineEngine -> {
             val vad = SherpaEngines.vad(context.assets, SESSION_VAD)
             val stream = engine.stream(options.hotwords)
-            StreamingDictation(stream, vad, sink, gate = options.vad, reportVad = options.vad, options.silenceEndMillis, options.punctuation, punctuator) {
+            StreamingDictation(stream, vad, sink, gate = options.vad, reportVad = options.vad, options.silenceEndMillis, options.punctuation, punctuator, timestamps = options.timestamps) {
                 runCatching { stream.close() }
                 runCatching { vad.close() }
             }
         }
         is OfflineEngine -> {
             val vad = SherpaEngines.vad(context.assets, SESSION_VAD)
-            OfflineDictation(engine, vad, sink, reportVad = options.vad, options.silenceEndMillis, options.punctuation, punctuator) { runCatching { vad.close() } }
+            OfflineDictation(engine, vad, sink, reportVad = options.vad, options.silenceEndMillis, options.punctuation, punctuator, timestamps = options.timestamps) {
+                runCatching { vad.close() }
+            }
         }
         else -> throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "Not a recognizer: ${engine.javaClass.simpleName}")
     }
@@ -442,14 +444,16 @@ internal class SpeechRuntime private constructor(val context: Context) {
         is OnlineEngine -> {
             val vad = SherpaEngines.vad(context.assets, SESSION_VAD)
             val stream = engine.stream(options.hotwords)
-            StreamingDictation(stream, vad, sink, gate = options.vad, reportVad = false, FILE_SILENCE_END_MILLIS, options.punctuation, punctuator) {
+            StreamingDictation(stream, vad, sink, gate = options.vad, reportVad = false, FILE_SILENCE_END_MILLIS, options.punctuation, punctuator, timestamps = options.timestamps) {
                 runCatching { stream.close() }
                 runCatching { vad.close() }
             }
         }
         is OfflineEngine -> {
             val detector = if (options.vad) SherpaEngines.vad(context.assets, SESSION_VAD) else FixedSegments()
-            OfflineDictation(engine, detector, sink, reportVad = false, 0L, options.punctuation, punctuator) { runCatching { detector.close() } }
+            OfflineDictation(engine, detector, sink, reportVad = false, 0L, options.punctuation, punctuator, timestamps = options.timestamps) {
+                runCatching { detector.close() }
+            }
         }
         else -> throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "Not a recognizer: ${engine.javaClass.simpleName}")
     }

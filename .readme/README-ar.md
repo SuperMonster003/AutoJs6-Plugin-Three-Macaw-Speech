@@ -419,7 +419,7 @@ native libraries: libsherpa-onnx-jni.so, libonnxruntime.so (sherpa-onnx 1.13.8; 
 
 ******
 
-#### v1.6.4
+#### v1.7.0
 
 _2026/11/30_
 

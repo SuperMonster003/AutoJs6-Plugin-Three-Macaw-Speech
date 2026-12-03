@@ -5,7 +5,7 @@
   "changelog_label_improvement": "優化",
   "changelog_label_dependency": "相依性",
   "$data": {
-    "v1.6.4": {
+    "v1.7.0": {
       "released_date": "2026/11/30",
       "hint": [
         "推薦標記有變動: 沒有在設定中指定預設合成模型, 又裝有多個合成模型的裝置, 預設音色可能改變 (例如變為 Kokoro). 可在設定的合成群組指定預設模型與語音, 已指定的不受影響"

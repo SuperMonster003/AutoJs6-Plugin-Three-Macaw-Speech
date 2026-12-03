@@ -5,7 +5,7 @@
   "changelog_label_improvement": "优化",
   "changelog_label_dependency": "依赖",
   "$data": {
-    "v1.6.4": {
+    "v1.7.0": {
       "released_date": "2026/11/30",
       "hint": [
         "推荐标记有变化: 没有在设置中指定默认合成模型, 又装有多个合成模型的设备, 默认音色可能改变 (例如变为 Kokoro). 可在设置的合成组指定默认模型与语音, 已指定的不受影响"

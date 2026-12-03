@@ -144,25 +144,37 @@ internal object SpeechBundles {
     }
 
     /**
-     * A `recognizeFile` answer; when the segments would push it past `SpeechLimits.MAX_EVENT_BYTES` their texts are
-     * left out (the whole text stays) and a warning says so.
-     * zh-CN: `recognizeFile` 应答; 语音段会使其超过 `SpeechLimits.MAX_EVENT_BYTES` 时省略各段文本 (保留全文) 并给出警告.
+     * A `recognizeFile` answer. When the segments would push it past `SpeechLimits.MAX_EVENT_BYTES`, their word
+     * timestamps are left out first (roadmap D261), then their texts (the whole text stays); a warning says so.
+     * zh-CN: `recognizeFile` 应答. 语音段会使其超过 `SpeechLimits.MAX_EVENT_BYTES` 时, 先省略各段的字词时间戳 (路线图 D261), 仍超过时再省略
+     * 各段文本 (保留全文); 并给出警告.
      */
     fun transcript(result: FileTranscript): Bundle {
-        fun build(withSegmentText: Boolean, warnings: List<SpeechWarning>) = answer {
+        fun build(withWords: Boolean, withSegmentText: Boolean, warnings: List<SpeechWarning>) = answer {
             putString(SpeechResultKeys.TEXT, result.text)
             putParcelableArrayList(SpeechResultKeys.SEGMENTS, ArrayList(result.segments.map { segment ->
-                Bundle().apply { putUtterance(if (withSegmentText) segment else segment.copy(text = ""), withIndex = false) }
+                val kept = when {
+                    !withSegmentText -> segment.copy(text = "", words = null)
+                    !withWords -> segment.copy(words = null)
+                    else -> segment
+                }
+                Bundle().apply { putUtterance(kept, withIndex = false) }
             }))
             result.language?.let { putString(SpeechResultKeys.LANGUAGE, it) }
             putLong(SpeechResultKeys.DURATION_MILLIS, result.durationMillis)
             putString(SpeechResultKeys.MODEL_ID, result.modelId)
             putParcelableArrayList(SpeechResultKeys.WARNINGS, ArrayList(warnings.map { problem(it.code, it.message) }))
         }
-        val full = build(true, result.warnings)
+        val full = build(withWords = true, withSegmentText = true, result.warnings)
         if (parcelSize(full) <= SpeechLimits.MAX_EVENT_BYTES) return full
+        var warnings = result.warnings
+        if (result.segments.any { it.words != null }) {
+            warnings = warnings + SpeechWarning(SpeechErrorCodes.LIMIT_EXCEEDED, "Word timestamps were left out to keep the answer below ${SpeechLimits.MAX_EVENT_BYTES} bytes")
+            val noWords = build(withWords = false, withSegmentText = true, warnings)
+            if (parcelSize(noWords) <= SpeechLimits.MAX_EVENT_BYTES) return noWords
+        }
         val notice = SpeechWarning(SpeechErrorCodes.LIMIT_EXCEEDED, "Segment texts were left out to keep the answer below ${SpeechLimits.MAX_EVENT_BYTES} bytes")
-        return build(false, result.warnings + notice)
+        return build(withWords = false, withSegmentText = false, warnings + notice)
     }
 
     fun voiceActivity(result: VoiceActivity): Bundle = answer {
@@ -321,6 +333,13 @@ internal object SpeechBundles {
                 utterance.emotion?.let { putString(SpeechResultKeys.TAG_EMOTION, it) }
                 utterance.event?.let { putString(SpeechResultKeys.TAG_EVENT, it) }
             })
+        }
+        // Word timestamps (roadmap D262): offsets into the text and two millisecond arrays, only for a text.
+        val words = utterance.words
+        if (!words.isNullOrEmpty() && utterance.text.isNotEmpty()) {
+            putIntArray(SpeechResultKeys.WORD_OFFSETS, IntArray(words.size) { words[it].offset })
+            putLongArray(SpeechResultKeys.WORD_STARTS, LongArray(words.size) { words[it].startMillis })
+            putLongArray(SpeechResultKeys.WORD_ENDS, LongArray(words.size) { words[it].endMillis })
         }
     }
 }

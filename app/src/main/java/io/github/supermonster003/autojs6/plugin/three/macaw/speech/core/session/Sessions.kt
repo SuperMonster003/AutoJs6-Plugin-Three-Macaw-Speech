@@ -104,6 +104,10 @@ class DictationSession(
         override fun voiceActivity(active: Boolean) {
             if (!muted) events.voiceActivity(active)
         }
+
+        override fun warning(code: String, message: String) {
+            if (!muted) events.warning(code, message)
+        }
     }
 
     /**

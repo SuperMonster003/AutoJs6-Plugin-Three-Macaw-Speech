@@ -45,6 +45,8 @@ data class ListenOptions(
      * 表示直到租约被归还; null 表示不保持.
      */
     val keepLoaded: Int? = null,
+    /** `timestamps` (roadmap P15.3, D256): every final carries its words. zh-CN: `timestamps` (路线图 P15.3, D256): 每个 final 带上其字词. */
+    val timestamps: Boolean = false,
 ) {
     val isExternal: Boolean get() = source == SpeechContract.SOURCE_EXTERNAL
 }
@@ -57,6 +59,8 @@ data class RecognizeOptions(
     val punctuation: Boolean = true,
     val vad: Boolean = true,
     val displayName: String? = null,
+    /** `timestamps` (roadmap P15.3, D256): every segment carries its words. zh-CN: `timestamps` (路线图 P15.3, D256): 每个语音段带上其字词. */
+    val timestamps: Boolean = false,
 )
 
 /** Voice activity options (`detectVoice`); null means the default of the VAD. zh-CN: 语音活动检测选项; null 取 VAD 默认值. */
@@ -185,6 +189,7 @@ object SpeechOptions {
             hotwords = hotwords(given, label),
             punctuation = boolean(given, SpeechOptionKeys.PUNCTUATION, label) ?: true,
             keepLoaded = keepLoaded(given, label),
+            timestamps = boolean(given, SpeechOptionKeys.TIMESTAMPS, label) ?: false,
         )
     }
 
@@ -198,6 +203,7 @@ object SpeechOptions {
             punctuation = boolean(given, SpeechOptionKeys.PUNCTUATION, "options") ?: true,
             vad = boolean(given, SpeechOptionKeys.VAD, "options") ?: true,
             displayName = string(given, SpeechOptionKeys.DISPLAY_NAME, "options"),
+            timestamps = boolean(given, SpeechOptionKeys.TIMESTAMPS, "options") ?: false,
         )
     }
 

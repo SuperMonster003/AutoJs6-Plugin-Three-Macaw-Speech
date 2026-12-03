@@ -21,14 +21,58 @@ interface StreamingStream : Closeable {
 
     /** Starts a new utterance (keeps the stream). zh-CN: 开始新的语句 (保留流). */
     fun reset()
+
+    /**
+     * The tokens of the current utterance with the sample each one starts at, counted in samples [accept]ed since the
+     * stream was created (roadmap P15.3, D259); null when the model gives no timestamps. Asked only for `timestamps`,
+     * before [reset].
+     * zh-CN: 当前语句的 token 及各自起始的采样, 以流创建以来 [accept] 的采样计 (路线图 P15.3, D259); 模型不给时间戳时为 null. 只在
+     * `timestamps` 时于 [reset] 之前询问.
+     */
+    fun times(): TokenTimes? = null
 }
 
-/** Text and SenseVoice tags of one recognized segment. zh-CN: 一个已识别语音段的文本与 SenseVoice 标签. */
-data class RecognizedText(val text: String, val language: String? = null, val emotion: String? = null, val event: String? = null)
+/**
+ * Engine tokens and the sample at which each one starts (roadmap P15.3, D259, D260), one to one.
+ * zh-CN: 引擎 token 及各自起始的采样 (路线图 P15.3, D259, D260), 一一对应.
+ */
+class TokenTimes(val tokens: List<String>, val starts: LongArray) {
+    init {
+        require(tokens.size == starts.size) { "${tokens.size} tokens, ${starts.size} times" }
+    }
+
+    /** The same tokens with every start moved by [samples]. zh-CN: 同样的 token, 每个起点平移 [samples]. */
+    fun shifted(samples: Long): TokenTimes = TokenTimes(tokens, LongArray(starts.size) { starts[it] + samples })
+
+    companion object {
+        /** [parts] one after another, as one utterance (D260). zh-CN: 把 [parts] 依次接成一句 (D260). */
+        fun concat(parts: List<TokenTimes>): TokenTimes = TokenTimes(parts.flatMap { it.tokens }, parts.map { it.starts }.reduceOrNull(LongArray::plus) ?: LongArray(0))
+    }
+}
+
+/**
+ * Text and SenseVoice tags of one recognized segment; [times] only from [SegmentRecognizer.recognizeTimed], relative to
+ * the first sample recognized.
+ * zh-CN: 一个已识别语音段的文本与 SenseVoice 标签; [times] 只来自 [SegmentRecognizer.recognizeTimed], 相对识别的第一个采样.
+ */
+data class RecognizedText(
+    val text: String,
+    val language: String? = null,
+    val emotion: String? = null,
+    val event: String? = null,
+    val times: TokenTimes? = null,
+)
 
 /** An offline recognizer: one speech segment in, its text out. zh-CN: 离线识别器: 输入一个语音段, 输出其文本. */
 fun interface SegmentRecognizer {
     fun recognize(samples: FloatArray): RecognizedText
+
+    /**
+     * [recognize] with the token times as well (roadmap P15.3, `timestamps`); without them (null [RecognizedText.times])
+     * when the model gives none.
+     * zh-CN: 同时给出 token 时间的 [recognize] (路线图 P15.3, `timestamps`); 模型不给时没有 ([RecognizedText.times] 为 null).
+     */
+    fun recognizeTimed(samples: FloatArray): RecognizedText = recognize(samples)
 }
 
 /** One speech segment of the VAD, in 16 kHz samples from the start of its input. zh-CN: VAD 的一个语音段, 以输入起点的 16 kHz 采样计. */

@@ -419,7 +419,7 @@ Plans, design decisions and progress are tracked as a checklist in ROADMAP.md. U
 
 ******
 
-#### v1.6.4
+#### v1.7.0
 
 _2026/11/30_
 

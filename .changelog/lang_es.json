@@ -5,7 +5,7 @@
   "changelog_label_improvement": "Mejora",
   "changelog_label_dependency": "Dependencia",
   "$data": {
-    "v1.6.4": {
+    "v1.7.0": {
       "released_date": "2026/11/30",
       "hint": [
         "Las marcas de recomendado han cambiado: en los dispositivos con varios modelos de síntesis y sin un modelo predeterminado elegido en los ajustes, la voz predeterminada puede cambiar (por ejemplo, a Kokoro). El modelo y las voces predeterminados se eligen en el grupo de síntesis de los ajustes; una elección ya hecha no cambia"

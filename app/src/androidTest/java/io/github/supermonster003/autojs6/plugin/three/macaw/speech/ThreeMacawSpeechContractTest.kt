@@ -514,6 +514,8 @@ class ThreeMacawSpeechContractTest {
             // Roadmap P11.2 (D193): the leases of contract version 3; P11.3.4: the resident wake words of scripts; P11.4.1
             // (D190): the background wake sessions.
             SpeechContract.FEATURE_PREPARE, SpeechContract.FEATURE_RESIDENT, SpeechContract.FEATURE_BACKGROUND_WAKE,
+            // Roadmap P15.3.3 (D263): the word timestamps of the version 3 features.
+            SpeechContract.FEATURE_TIMESTAMPS,
         )
 
         /** The version 3 features this build declares (roadmap D193). zh-CN: 本构建声明的版本 3 功能 (路线图 D193). */

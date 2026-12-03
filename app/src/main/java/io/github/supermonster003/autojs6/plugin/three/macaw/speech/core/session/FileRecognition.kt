@@ -63,6 +63,7 @@ object FileRecognition {
         dictation: (DictationSink) -> Dictation,
     ): FileTranscript {
         val segments = ArrayList<Utterance>()
+        val reported = ArrayList<SpeechWarning>()
         val sink = object : DictationSink {
             override fun partial(text: String, segmentIndex: Int) = Unit
             override fun final(utterance: Utterance) {
@@ -71,6 +72,12 @@ object FileRecognition {
             }
             override fun endpoint() = Unit
             override fun voiceActivity(active: Boolean) = Unit
+
+            // Word timestamps (D261): each kind once per result, after the warnings of the request.
+            override fun warning(code: String, message: String) {
+                val warning = SpeechWarning(code, message)
+                if (warning !in reported) reported += warning
+            }
         }
         val samples = dictation(sink).use { pipeline ->
             listener.opened(reader.durationMillis)
@@ -90,7 +97,7 @@ object FileRecognition {
             language = language,
             durationMillis = AudioInput.millis(samples),
             modelId = modelId,
-            warnings = warnings,
+            warnings = warnings + reported,
         )
     }
 

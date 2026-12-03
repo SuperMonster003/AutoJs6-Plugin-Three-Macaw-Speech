@@ -1,6 +1,7 @@
 package io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.runtime
 
 import android.content.res.AssetManager
+import android.util.Log
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.KeywordSpotter
 import com.k2fsa.sherpa.onnx.KeywordSpotterConfig
@@ -34,6 +35,7 @@ import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.RecognizedText
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.SegmentRecognizer
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.StreamingStream
+import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.TokenTimes
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.VoiceDetector
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session.VoiceSegment
 import org.autojs.plugin.speech.api.SpeechErrorCodes
@@ -50,19 +52,84 @@ class OnlineEngine(val recognizer: OnlineRecognizer, val modelId: String, val ho
 
     /** A new stream; [hotwords] (one per line) only for an instance loaded for hotwords. zh-CN: 新的流; 只有为热词加载的实例才接受 [hotwords]. */
     fun stream(hotwords: List<String>): StreamingStream = OnlineEngineStream(this, hotwords)
+
+    private var shiftMeasured = false
+    private var shift: Int? = null
+
+    /**
+     * Feature frames (10 ms) one decode consumes (roadmap P15.3, D259): 32 for the zipformer models of the catalog, 64
+     * for the Russian one. The Kotlin binding has no `start_time`, so it is measured once, the first time timestamps
+     * are asked for, on a stream of its own (P15.3.1): 10 ms of silence at a time until the stream is ready, one
+     * decode, then the frames until it is ready again. Null when that does not settle (no timestamps then).
+     * zh-CN: 一次解码消耗的特征帧数 (10 ms 一帧, 路线图 P15.3, D259): 目录里的 zipformer 模型为 32, 俄语模型为 64. Kotlin 绑定没有
+     * `start_time`, 所以在第一次需要时间戳时用一个单独的流测一次 (P15.3.1): 每次送 10 ms 静音直到流就绪, 解码一次, 再数到下次就绪的帧数.
+     * 测不出时为 null (于是不给时间戳).
+     */
+    fun chunkShift(): Int? = synchronized(this) {
+        if (!shiftMeasured) {
+            shift = measureShift()
+            shiftMeasured = true
+        }
+        shift
+    }
+
+    private fun measureShift(): Int? {
+        val probe = try {
+            recognizer.createStream("")
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "No stream to measure the chunk shift of $modelId", e)
+            return null
+        }
+        try {
+            val frame = FloatArray(FRAME_SAMPLES)
+            var frames = 0
+            while (!recognizer.isReady(probe)) {
+                if (++frames > MAX_PROBE_FRAMES) return null
+                probe.acceptWaveform(frame, AudioInput.SAMPLE_RATE)
+            }
+            recognizer.decode(probe)
+            frames = 0
+            while (!recognizer.isReady(probe)) {
+                if (++frames > MAX_PROBE_FRAMES) return null
+                probe.acceptWaveform(frame, AudioInput.SAMPLE_RATE)
+            }
+            return frames.takeIf { it > 0 }
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Measuring the chunk shift of $modelId failed", e)
+            return null
+        } finally {
+            probe.release()
+        }
+    }
+
+    companion object {
+        private const val TAG = "MacawOnlineEngine"
+
+        /** Samples per feature frame (10 ms at 16 kHz). zh-CN: 每个特征帧的采样数 (16 kHz 下 10 ms). */
+        const val FRAME_SAMPLES = 160
+
+        /** Ten seconds of frames: far more than any chunk. zh-CN: 十秒的帧数: 远多于任何块. */
+        private const val MAX_PROBE_FRAMES = 1000
+    }
 }
 
 /** A loaded `OfflineRecognizer` (SenseVoice, NeMo transducer). zh-CN: 已加载的 `OfflineRecognizer` (SenseVoice, NeMo transducer). */
 class OfflineEngine(val recognizer: OfflineRecognizer, val modelId: String) : Closeable, SegmentRecognizer {
     override fun close() = recognizer.release()
 
-    override fun recognize(samples: FloatArray): RecognizedText = synchronized(this) {
+    override fun recognize(samples: FloatArray): RecognizedText = recognize(samples, timed = false)
+
+    override fun recognizeTimed(samples: FloatArray): RecognizedText = recognize(samples, timed = true)
+
+    private fun recognize(samples: FloatArray, timed: Boolean): RecognizedText = synchronized(this) {
         val stream = recognizer.createStream()
         try {
             stream.acceptWaveform(samples, AudioInput.SAMPLE_RATE)
             recognizer.decode(stream)
             val result = recognizer.getResult(stream)
-            RecognizedText(result.text, result.lang, result.emotion, result.event)
+            // Offline timestamps count seconds from the first sample fed (P15.3.1). zh-CN: 离线时间戳以送入的第一个采样起算的秒计 (P15.3.1).
+            val times = if (timed) SherpaEngines.tokenTimes(result.tokens, result.timestamps, 0L) else null
+            RecognizedText(result.text, result.lang, result.emotion, result.event, times)
         } finally {
             stream.release()
         }
@@ -126,15 +193,38 @@ private class OnlineEngineStream(private val engine: OnlineEngine, hotwords: Lis
         engine.recognizer.createStream(if (engine.hotwords) hotwords.joinToString("/") else "")
     }.also { SherpaEngines.requireNative(it, "OnlineStream") }
 
+    /** Decodes since the stream was created, and that count at the last reset (D259). zh-CN: 流创建以来的解码次数, 以及上次 reset 时的该计数 (D259). */
+    private var decoded = 0L
+    private var decodedAtReset = 0L
+
     override fun accept(samples: FloatArray) = stream.acceptWaveform(samples, AudioInput.SAMPLE_RATE)
 
     override fun decode() = synchronized(engine) {
-        while (engine.recognizer.isReady(stream)) engine.recognizer.decode(stream)
+        while (engine.recognizer.isReady(stream)) {
+            engine.recognizer.decode(stream)
+            decoded++
+        }
     }
 
     override fun text(): String = synchronized(engine) { engine.recognizer.getResult(stream).text }
 
-    override fun reset() = synchronized(engine) { engine.recognizer.reset(stream) }
+    override fun reset() = synchronized(engine) {
+        engine.recognizer.reset(stream)
+        decodedAtReset = decoded
+    }
+
+    /**
+     * Streaming timestamps count seconds from the last reset, which sits at the decodes before it times the chunk shift
+     * (P15.3.1); the samples are those of the stream.
+     * zh-CN: 流式时间戳以上次 reset 起算的秒计, reset 点位于此前的解码次数乘以块移 (P15.3.1); 采样为流的采样.
+     */
+    override fun times(): TokenTimes? {
+        val shift = engine.chunkShift() ?: return null
+        return synchronized(engine) {
+            val result = engine.recognizer.getResult(stream)
+            SherpaEngines.tokenTimes(result.tokens, result.timestamps, decodedAtReset * shift * OnlineEngine.FRAME_SAMPLES)
+        }
+    }
 
     override fun close() = stream.release()
 }
@@ -341,6 +431,17 @@ object SherpaEngines {
         throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "Loading ${model.modelId} failed: ${e.message ?: e.javaClass.simpleName}", e)
     } catch (e: UnsatisfiedLinkError) {
         throw SpeechException(SpeechErrorCodes.ENGINE_FAILED, "The sherpa-onnx runtime is unavailable: ${e.message}", RuntimeException(e))
+    }
+
+    /**
+     * [tokens] with their [timestamps] (seconds) as samples after [origin]; null when the model gives no timestamps or
+     * not one per token (D261 (2)).
+     * zh-CN: [tokens] 及其 [timestamps] (秒) 换算为 [origin] 之后的采样; 模型不给时间戳或个数与 token 不符时为 null (D261 (2)).
+     */
+    fun tokenTimes(tokens: Array<String>?, timestamps: FloatArray?, origin: Long): TokenTimes? {
+        if (tokens == null || timestamps == null || tokens.size != timestamps.size) return null
+        if (tokens.isNotEmpty() && timestamps.any { !it.isFinite() || it < 0f }) return null
+        return TokenTimes(tokens.toList(), LongArray(tokens.size) { origin + Math.round(timestamps[it].toDouble() * AudioInput.SAMPLE_RATE) })
     }
 
     /**

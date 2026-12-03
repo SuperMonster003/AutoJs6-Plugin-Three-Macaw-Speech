@@ -419,7 +419,7 @@ Les plans, décisions de conception et l'avancement sont suivis sous forme de li
 
 ******
 
-#### v1.6.4
+#### v1.7.0
 
 _2026/11/30_
 

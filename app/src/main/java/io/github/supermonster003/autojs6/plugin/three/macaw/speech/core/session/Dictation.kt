@@ -3,7 +3,11 @@ package io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.session
 import io.github.supermonster003.autojs6.plugin.three.macaw.speech.core.audio.AudioInput
 import java.io.Closeable
 
-/** One finished utterance (`final` event, file segment). zh-CN: 一个已结束的语句 (`final` 事件, 文件语音段). */
+/**
+ * One finished utterance (`final` event, file segment). [words] only when `timestamps` was asked for and the engine's
+ * times matched the text (roadmap D256 - D260).
+ * zh-CN: 一个已结束的语句 (`final` 事件, 文件语音段). 只有请求了 `timestamps` 且引擎的时间与文字对得上时才有 [words] (路线图 D256 - D260).
+ */
 data class Utterance(
     val text: String,
     val segmentIndex: Int,
@@ -12,6 +16,7 @@ data class Utterance(
     val language: String? = null,
     val emotion: String? = null,
     val event: String? = null,
+    val words: List<Word>? = null,
 )
 
 /** What a [Dictation] reports while it consumes audio. zh-CN: [Dictation] 消费音频时报告的内容. */
@@ -20,6 +25,9 @@ interface DictationSink {
     fun final(utterance: Utterance)
     fun endpoint()
     fun voiceActivity(active: Boolean)
+
+    /** A word timestamps warning of D261, before the final it concerns. zh-CN: D261 的字词时间戳警告, 在相关的 `final` 之前. */
+    fun warning(code: String, message: String) = Unit
 }
 
 /**
@@ -76,12 +84,14 @@ internal class WindowSplitter(private val size: Int) {
  * [PREROLL_MILLIS] before the VAD fired, then everything until the utterance closes; without it every sample is
  * decoded. sherpa-onnx's own endpoint rules are off: the session's `silenceEndMillis` cannot change a shared
  * recognizer's configuration. With `punctuation` on, [punctuator] (roadmap D107) punctuates each final, never a
- * partial.
+ * partial. With [timestamps] (roadmap D259) the stream's token times of each final are mapped from the samples fed to the
+ * stream to those of the session; what is fed and decoded stays the same.
  * zh-CN: 流式听写 (路线图 D17): `OnlineRecognizer` 流随音频到达而解码, 逐词报告 `partial`; silero VAD 在 [silenceEndMillis] 静音后 (或
  * [MAX_UTTERANCE_MILLIS] 后) 结束一个语句, 以一段静音冲刷流, 有文本的语句成为 `final` + `endpoint`, 然后流重新开始. 启用 [gate] 时
  * (`vad: true`, 默认) 只有语音进入识别器: VAD 触发前至多 [PREROLL_MILLIS] 的音频, 之后直到语句结束的全部音频; 不启用时每个采样都被解码.
  * sherpa-onnx 自身的端点规则关闭: 会话的 `silenceEndMillis` 无法改变共享识别器的配置. `punctuation` 开启时, [punctuator] (路线图 D107)
- * 给每句 `final` 加标点, 从不处理 `partial`.
+ * 给每句 `final` 加标点, 从不处理 `partial`. 启用 [timestamps] 时 (路线图 D259), 每句 `final` 的 token 时间从送入流的采样换算到会话的采样;
+ * 送入与解码的内容不变.
  */
 class StreamingDictation(
     private val stream: StreamingStream,
@@ -92,12 +102,15 @@ class StreamingDictation(
     silenceEndMillis: Long,
     private val punctuation: Boolean,
     private val punctuator: Punctuator? = null,
+    private val timestamps: Boolean = false,
     private val onClose: () -> Unit = {},
 ) : Dictation {
 
     private val silenceEnd = AudioInput.samples(silenceEndMillis)
     private val windows = WindowSplitter(vad.windowSize)
     private val preroll = ArrayDeque<FloatArray>()
+    private val timeline = if (timestamps) FedTimeline() else null
+    private val timing = WordTiming(sink)
     private val prerollWindows = maxOf(1, (AudioInput.samples(PREROLL_MILLIS) / vad.windowSize).toInt())
 
     override var position = 0L
@@ -157,21 +170,35 @@ class StreamingDictation(
             lastActivity = position
         }
         if (!gate) {
-            stream.accept(window)
+            feed(window, position - window.size)
             if (now && !inUtterance) begin(position - window.size)
             idle = if (now) 0 else idle + window.size
             return true
         }
         if (inUtterance) {
-            stream.accept(window)
+            feed(window, position - window.size)
             return true
         }
         preroll.addLast(window)
         while (preroll.size > prerollWindows) preroll.removeFirst()
         if (!now) return false
-        begin(position - preroll.sumOf { it.size })
-        while (preroll.isNotEmpty()) stream.accept(preroll.removeFirst())
+        var start = position - preroll.sumOf { it.size }
+        begin(start)
+        while (preroll.isNotEmpty()) {
+            val kept = preroll.removeFirst()
+            feed(kept, start)
+            start += kept.size
+        }
         return true
+    }
+
+    /**
+     * Feeds [samples] that begin at session sample [sessionStart] to the stream; [padding] (the tail of silence) maps to
+     * that one sample. zh-CN: 把从会话采样 [sessionStart] 开始的 [samples] 送入流; [padding] (尾部静音) 都对应到这一个采样.
+     */
+    private fun feed(samples: FloatArray, sessionStart: Long, padding: Boolean = false) {
+        timeline?.add(sessionStart, samples.size, padding)
+        stream.accept(samples)
     }
 
     private fun begin(start: Long) {
@@ -192,14 +219,18 @@ class StreamingDictation(
     }
 
     private fun closeUtterance(emitFinal: Boolean) {
-        stream.accept(FloatArray(TAIL_PADDING_SAMPLES))
+        feed(FloatArray(TAIL_PADDING_SAMPLES), position, padding = true)
         stream.decode()
         val recognized = SpeechText.clean(stream.text(), punctuation)
+        val times = timeline?.takeIf { emitFinal && recognized.isNotEmpty() }?.let { line -> stream.times()?.let(line::toSession) }
         stream.reset()
         if (emitFinal && recognized.isNotEmpty()) {
             val text = punctuate(recognized, punctuation, punctuator)
             val end = if (lastSpeech > utteranceStart) lastSpeech else position
-            sink.final(Utterance(text, segmentIndex, AudioInput.millis(utteranceStart), AudioInput.millis(end)))
+            val startMillis = AudioInput.millis(utteranceStart)
+            val endMillis = AudioInput.millis(end)
+            val words = if (timestamps) timing.words(text, times, startMillis, endMillis) else null
+            sink.final(Utterance(text, segmentIndex, startMillis, endMillis, words = words))
             sink.endpoint()
             finals += text
             segmentIndex++
@@ -237,11 +268,15 @@ class StreamingDictation(
  * into `final` + `endpoint`. The `language`, `emotion` and `event` of a final come from its last segment. A
  * [punctuator] (roadmap D107, none for SenseVoice, which punctuates itself) works on finals as in [StreamingDictation].
  * The recognizer hears up to [prerollMillis] of the audio before each segment as well (roadmap P13, D232), never audio
- * it already heard as part of the previous segment; the reported times stay those of the VAD.
+ * it already heard as part of the previous segment; the reported times stay those of the VAD. With [timestamps] (roadmap
+ * D259, D260) each segment's token times are moved to session samples (the start of the audio heard: the segment start
+ * less its preroll) and the tokens of all segments of a final are aligned with its text.
  * zh-CN: 离线模型听写 (SenseVoice, 路线图 D17): silero VAD 切出语音段 (每段至多 [MAX_SEGMENT_MILLIS]), 每段一结束即识别, 当前语句以
  * `partial` 报告 (段级而非词级); 最后一段之后静音 [silenceEndMillis] 时语句成为 `final` + `endpoint`. `final` 的 `language`, `emotion` 与
  * `event` 取自其最后一段. [punctuator] (路线图 D107, SenseVoice 自带标点因此没有) 与 [StreamingDictation] 一样只处理 `final`.
  * 识别器同时收到每段之前至多 [prerollMillis] 的音频 (路线图 P13, D232), 但不会收到已作为上一段识别过的音频; 报告的时间仍是 VAD 的时间.
+ * 启用 [timestamps] 时 (路线图 D259, D260), 每段的 token 时间换算到会话采样 (以听到的音频起点, 即段起点减去前置缓冲为原点), 一句 `final`
+ * 各段的 token 依次接起来与其文字对齐.
  */
 class OfflineDictation(
     private val recognizer: SegmentRecognizer,
@@ -252,12 +287,14 @@ class OfflineDictation(
     private val punctuation: Boolean,
     private val punctuator: Punctuator? = null,
     prerollMillis: Long = PREROLL_MILLIS,
+    private val timestamps: Boolean = false,
     private val onClose: () -> Unit = {},
 ) : Dictation {
 
     private val silenceEnd = AudioInput.samples(silenceEndMillis)
     private val windows = WindowSplitter(vad.windowSize)
     private val parts = ArrayList<Pair<VoiceSegment, RecognizedText>>()
+    private val timing = WordTiming(sink)
     private val preroll = AudioInput.samples(prerollMillis).toInt()
     private val history = AudioHistory(if (preroll > 0) preroll + HISTORY_LOOKBACK_SAMPLES else 0)
 
@@ -312,11 +349,13 @@ class OfflineDictation(
     private fun drain() {
         while (true) {
             val segment = vad.poll() ?: return
-            val result = recognizer.recognize(withPreroll(segment))
+            val heard = withPreroll(segment)
+            val result = if (timestamps) recognizer.recognizeTimed(heard) else recognizer.recognize(heard)
             heardUntil = maxOf(heardUntil, segment.end)
             val text = SpeechText.clean(result.text, punctuation)
             if (text.isEmpty()) continue
-            parts += segment to result.copy(text = text)
+            val origin = segment.start - (heard.size - segment.samples.size)
+            parts += segment to result.copy(text = text, times = result.times?.shifted(origin))
             lastActivity = position
             sink.partial(SpeechText.join(parts.map { it.second.text }), segmentIndex)
         }
@@ -342,10 +381,16 @@ class OfflineDictation(
         if (emitFinal && recognized.isNotEmpty()) {
             val text = punctuate(recognized, punctuation, punctuator)
             val tags = parts.last().second
+            val startMillis = AudioInput.millis(parts.first().first.start)
+            val endMillis = AudioInput.millis(parts.last().first.end)
+            val words = if (!timestamps) null else {
+                val times = parts.map { it.second.times }
+                timing.words(text, if (times.any { it == null }) null else TokenTimes.concat(times.filterNotNull()), startMillis, endMillis)
+            }
             sink.final(
                 Utterance(
-                    text, segmentIndex, AudioInput.millis(parts.first().first.start), AudioInput.millis(parts.last().first.end),
-                    SpeechText.tag(tags.language), SpeechText.tag(tags.emotion), SpeechText.tag(tags.event),
+                    text, segmentIndex, startMillis, endMillis,
+                    SpeechText.tag(tags.language), SpeechText.tag(tags.emotion), SpeechText.tag(tags.event), words,
                 ),
             )
             sink.endpoint()
@@ -374,6 +419,53 @@ class OfflineDictation(
 
         /** History beyond the preroll: the VAD's own lookback (two windows and 0.25 s) with room to spare. zh-CN: 预滚之外的历史: VAD 自身的回溯 (两个窗口加 0.25 秒) 并留有余量. */
         private val HISTORY_LOOKBACK_SAMPLES = AudioInput.samples(1000).toInt()
+    }
+}
+
+/**
+ * Which session sample each sample fed to a streaming stream came from (roadmap D259): pieces of contiguous audio, the
+ * tail padding mapped to one sample. Pieces further back than [KEEP_SAMPLES] are dropped (a stream's tokens never reach
+ * back past its last reset, at most an utterance and the idle time before it).
+ * zh-CN: 送入流式识别流的每个采样来自哪个会话采样 (路线图 D259): 若干段连续音频, 尾部静音对应到一个采样. 早于 [KEEP_SAMPLES] 的段被丢弃
+ * (流的 token 不会早于上次 reset, 至多一个语句加上它之前的空闲时间).
+ */
+internal class FedTimeline {
+    private class Piece(val fedStart: Long, val sessionStart: Long, var length: Long, val padding: Boolean)
+
+    private val pieces = ArrayDeque<Piece>()
+
+    /** Samples fed since the stream was created. zh-CN: 流创建以来送入的采样数. */
+    var fed = 0L
+        private set
+
+    fun add(sessionStart: Long, length: Int, padding: Boolean = false) {
+        if (length <= 0) return
+        val last = pieces.lastOrNull()
+        if (last != null && !padding && !last.padding && last.fedStart + last.length == fed && last.sessionStart + last.length == sessionStart) {
+            last.length += length
+        } else {
+            pieces.addLast(Piece(fed, sessionStart, length.toLong(), padding))
+        }
+        fed += length
+        while (pieces.size > 1 && pieces.first().let { it.fedStart + it.length } < fed - KEEP_SAMPLES) pieces.removeFirst()
+    }
+
+    /**
+     * The session sample of fed sample [sample]; before the first kept piece, that piece's start.
+     * zh-CN: 送入的第 [sample] 个采样对应的会话采样; 早于保留的第一段时取该段的起点.
+     */
+    fun session(sample: Long): Long {
+        for (index in pieces.indices.reversed()) {
+            val piece = pieces[index]
+            if (sample >= piece.fedStart) return piece.sessionStart + if (piece.padding) 0 else minOf(sample - piece.fedStart, piece.length)
+        }
+        return pieces.firstOrNull()?.sessionStart ?: 0L
+    }
+
+    fun toSession(times: TokenTimes): TokenTimes = TokenTimes(times.tokens, LongArray(times.starts.size) { session(times.starts[it]) })
+
+    companion object {
+        val KEEP_SAMPLES = AudioInput.samples(60_000)
     }
 }
 

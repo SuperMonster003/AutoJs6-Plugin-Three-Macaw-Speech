@@ -79,14 +79,17 @@ internal object ThreeMacawSpeechContract {
      * Contract version 3 adds `speechPrepare` (roadmap P11.2, D193: `prepare`, `release` and `keepLoaded` of the listen
      * and wake sessions), `speechResident` (roadmap P11.3.4: the resident wake words and their hits for scripts) and
      * `speechBackgroundWake` (roadmap P11.4.1, D190: `background` of the wake sessions, with their paused and resumed
-     * events), which a host counts only when it agreed on version 3.
+     * events), which a host counts only when it agreed on version 3. `speechTimestamps` (roadmap P15.3.3, D263: the
+     * option `timestamps` of `recognizeFile`, `openSession` and `thenListen`, giving the segments and finals their word
+     * times) joined version 3 before its first release; the host sends the option only to a plugin that lists it.
      * zh-CN: 契约版本 3 增加 `speechPrepare` (路线图 P11.2, D193: `prepare`, `release` 与听写 / 唤醒会话的 `keepLoaded`), `speechResident`
      * (路线图 P11.3.4: 供脚本使用的常驻唤醒词及其命中) 与 `speechBackgroundWake` (路线图 P11.4.1, D190: 唤醒会话的 `background` 及其 paused /
-     * resumed 事件), 宿主只在商定版本 3 时才计入.
+     * resumed 事件), 宿主只在商定版本 3 时才计入. `speechTimestamps` (路线图 P15.3.3, D263: `recognizeFile`, `openSession` 与 `thenListen` 的选项
+     * `timestamps`, 为各段与 `final` 给出字词时间) 在版本 3 首次发布之前加入; 宿主只把该选项发给列出它的插件.
      */
     val FEATURES: List<String> = listOf(
         "models", "asr", "asrStreaming", "vad", "kws", "tts", "ttsSystemEngine", "audioDecode", "speaker", "diarization", "languageId", "audioTagging",
-        "speechPrepare", "speechResident", "speechBackgroundWake",
+        "speechPrepare", "speechResident", "speechBackgroundWake", "speechTimestamps",
     )
 
     /**

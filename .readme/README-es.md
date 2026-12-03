@@ -419,7 +419,7 @@ Los planes, las decisiones de diseño y el progreso se registran como lista de v
 
 ******
 
-#### v1.6.4
+#### v1.7.0
 
 _2026/11/30_
 
