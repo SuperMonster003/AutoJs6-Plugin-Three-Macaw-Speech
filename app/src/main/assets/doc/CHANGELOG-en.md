@@ -18,6 +18,7 @@
 * `Improvement` The output of every synthesis model now has the same loudness (-18 LUFS), with the peaks limited so that nothing is clipped. The models used to differ a lot: AISHELL-3 and MeloTTS, for instance, were about 10 dB quieter than the new default Chinese voice and hard to hear at the same media volume
 * `Improvement` The speech rate row of the settings shows both the rate of the tryout page and the system speech rate, and a new row "System speech rate" below it shows a warning icon and red text when the system rate is not 1.0 (the normal rate). Tapping it opens "Text-to-speech output" in the system settings (or the system settings with a hint where to look, when that page cannot be opened), and the rows update on return. Apps that read aloud through the system without a rate of their own all use the system rate; the settings used to show only the tryout rate, so a faster system rate sounded too fast with no visible reason
 * `Improvement` When another app is recording and the plugin cannot open the microphone or hears only silence, the dictation sheet, the tryout page and scripts now say "another app is recording" instead of a general engine failure or missing recording permission. From AutoJs6 6.8.1 scripts get the error code MICROPHONE_BUSY; earlier AutoJs6 versions still get the former codes, only with the new message
+* `Improvement` Updated the links to autojs6.com to their GitHub addresses (the domain expires in March 2027)
 
 # v1.6.3
 
