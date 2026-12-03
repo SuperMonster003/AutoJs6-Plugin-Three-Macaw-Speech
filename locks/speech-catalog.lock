@@ -1,18 +1,18 @@
-# Bundled speech-models catalog snapshot and trust anchor (roadmap P2.4, D24, D108, P8.5.2), checked by BundledCatalogTest.
-# catalog and signature: the exact signed bytes of the immutable Shared-Assets speech-models-v3 release (2026-10-30,
-#   tag commit 714c23b, publish workflow 40992083270). Release 3 publishes two wire schemas of catalogVersion 3 (D127);
-#   the plugin bundles the schema 3 catalog-v3.json with its 30 models: the 19 of v2 (Kokoro v1.1 and Matcha zh-baker
-#   with a version 2 on re-pinned upstream assets, D158), 6 language models, the speaker model and 4 analysis models.
-#   Catalog and signature bytes equal the reviewed pending/v3 candidate and its offline signature.
+# Bundled speech-models catalog snapshot and trust anchor (roadmap P2.4, D24, D108, P8.5.2, P15.7.1), checked by BundledCatalogTest.
+# catalog and signature: the exact signed bytes of the immutable Shared-Assets speech-models-v4 release (2026-12-03,
+#   tag commit b7b7891, publish workflow 47120058725). Release 4 publishes the same two wire schemas as release 3 (D127)
+#   at catalogVersion 4; the plugin bundles the schema 3 catalog-v3.json with its 31 models: the 30 of release 3 and the
+#   default Chinese voice tts.matcha.icefall.zh-en (P14, D235, D236). The three upstream-only versions keep an empty
+#   mirror (finale F-Q28). Catalog and signature bytes equal the reviewed pending/v4 candidate and its offline signature.
 # public-key: speech-models/keys/catalog-signing-public.pem (maintainer commit 003d427), the speech-models family key.
 format=1
 catalog.path=app/src/main/assets/catalog/catalog-v3.json
-catalog.sha256=23386175cf31a303d5f911fc23c7ece9064dafd399c6d36812ff785453f7ae27
-catalog.version=3
-catalog.source=AutoJs6-Shared-Assets@speech-models-v3:speech-models/catalogs/catalog-v3.json
+catalog.sha256=4364d8a8a567d293c72050eb8348b4320291dcf30009a6a3803fae39e17632ba
+catalog.version=4
+catalog.source=AutoJs6-Shared-Assets@speech-models-v4:speech-models/catalogs/catalog-v3.json
 signature.path=app/src/main/assets/catalog/catalog-v3.sig.json
-signature.sha256=55e7c590ae8d8580db3edaedd06559f7e0a44a8f1279dd6adcc907d70b1bb6ce
-signature.source=AutoJs6-Shared-Assets@speech-models-v3:speech-models/catalogs/catalog-v3.sig.json
+signature.sha256=4cdba8a85bb61ef7fd7e83d4df06747cf59d131d54c67028ace9c21f4582c5d6
+signature.source=AutoJs6-Shared-Assets@speech-models-v4:speech-models/catalogs/catalog-v3.sig.json
 public-key.path=app/src/main/assets/catalog/catalog-signing-public.pem
 public-key.sha256=5eb66eaed87a07c1c0b5f72e3fb147d24fe5c82063722f898c8f3d9cd98b7c76
 public-key.keyId=p256-bf5f0f579c7fbef1

@@ -38,7 +38,7 @@ class ModelCatalogParserTest {
             assertEquals(version.files.map { it.path }.toSet(), mapped.toSet())
             version.mirror?.let { assertEquals(CatalogRules.archiveSize(version.files.map { file -> file.size }), it.size) }
         }
-        // Release 3 (roadmap P8.5.2) recommends a model of every kind, the schema 3 kinds included. zh-CN: 发布 3 (路线图 P8.5.2) 为每个类别推荐一个模型, 含 schema 3 的类别.
+        // Release 3 (roadmap P8.5.2) and later recommend a model of every kind, the schema 3 kinds included. zh-CN: 发布 3 (路线图 P8.5.2) 起为每个类别推荐一个模型, 含 schema 3 的类别.
         CatalogRules.KINDS.forEach { kind -> assertTrue("a $kind model is recommended", catalog.recommendedModel(kind) != null) }
     }
 

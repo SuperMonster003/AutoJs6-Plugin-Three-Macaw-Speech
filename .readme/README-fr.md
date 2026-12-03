@@ -126,7 +126,7 @@ Les captures proviennent d'un Sony XQ-DQ72 (Android 13). Le texte dicté est ce 
 
 ******
 
-Les modèles de reconnaissance, de ponctuation, de mot de réveil, de synthèse, de locuteur et d'analyse audio occupent de 6 Mo à 410 Mo chacun, ils ne sont donc pas fournis avec l'APK. Le plugin contient un catalogue de modèles signé et télécharge les modèles depuis les versions immuables du dépôt de ressources partagées d'AutoJs6, en se rabattant sur l'adresse amont de sherpa-onnx lorsque le miroir est indisponible; sur les deux chemins, chaque fichier doit passer sa vérification SHA-256 avant que le modèle soit activé. Le catalogue 1.3.0 contient ces modèles (la taille est l'espace occupé une fois installé):
+Les modèles de reconnaissance, de ponctuation, de mot de réveil, de synthèse, de locuteur et d'analyse audio occupent de 6 Mo à 410 Mo chacun, ils ne sont donc pas fournis avec l'APK. Le plugin contient un catalogue de modèles signé et télécharge les modèles depuis les versions immuables du dépôt de ressources partagées d'AutoJs6, en se rabattant sur l'adresse amont de sherpa-onnx lorsque le miroir est indisponible; sur les deux chemins, chaque fichier doit passer sa vérification SHA-256 avant que le modèle soit activé. Le catalogue 1.7.0 contient ces modèles (la taille est l'espace occupé une fois installé):
 
 | ID du modèle | Usage | Langues | Taille | Licence | Usage commercial |
 | --- | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ Les modèles de reconnaissance, de ponctuation, de mot de réveil, de synthèse,
 | `tts.matcha.icefall.zh-en` (recommandé) | Synthèse (locuteurs: 1, 16 kHz) | zh, en | 149.2 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | Inconnu |
 | `tts.vits.melo.zh-en` | Synthèse (locuteurs: 1, 44.1 kHz) | zh, en | 177.4 MB | MIT | Autorisé |
 | `tts.vits.icefall.zh-aishell3` | Synthèse (locuteurs: 174, 8 kHz) | zh | 32.8 MB | Aucune déclarée | Inconnu |
-| `tts.kokoro.multi-lang.v1_1` | Synthèse (locuteurs: 103, 24 kHz) | zh, en | 405.7 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | Autorisé |
+| `tts.kokoro.multi-lang.v1_1` | Synthèse (locuteurs: 103, 24 kHz) | zh, en | 405.6 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | Autorisé |
 | `tts.matcha.icefall.zh-baker` | Synthèse (locuteurs: 1, 22.05 kHz) | zh | 81.0 MB | Aucune déclarée, MIT (vocodeur) | Non commercial uniquement |
 | `tts.vits.piper.en-us-lessac-medium` | Synthèse (locuteurs: 1, 22.05 kHz) | en | 81.1 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | Non commercial uniquement |
 | `tts.vits.piper.fr-fr-siwis-medium.int8` | Synthèse (locuteurs: 1, 22.05 kHz) | fr | 36.6 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | Non commercial uniquement |

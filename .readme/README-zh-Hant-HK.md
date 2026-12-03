@@ -126,7 +126,7 @@
 
 ******
 
-識別, 標點, 喚醒詞, 合成, 說話人與音訊分析模型的體積在 6 MB 到 410 MB 之間, 因此不隨 APK 提供. 插件內置一份已簽署的模型目錄, 從 AutoJs6 共享資源倉庫的不可變發佈下載模型, 鏡像不可用時改用 sherpa-onnx 的上游位址; 兩條路徑都要逐個檔案校驗 SHA-256 後才啟用模型. 1.3.0 的目錄包含以下模型 (大小為安裝後佔用的空間):
+識別, 標點, 喚醒詞, 合成, 說話人與音訊分析模型的體積在 6 MB 到 410 MB 之間, 因此不隨 APK 提供. 插件內置一份已簽署的模型目錄, 從 AutoJs6 共享資源倉庫的不可變發佈下載模型, 鏡像不可用時改用 sherpa-onnx 的上游位址; 兩條路徑都要逐個檔案校驗 SHA-256 後才啟用模型. 1.7.0 的目錄包含以下模型 (大小為安裝後佔用的空間):
 
 | 模型 ID | 用途 | 語言 | 大小 | 授權 | 商業用途 |
 | --- | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@
 | `tts.matcha.icefall.zh-en` (推薦) | 合成 (說話人: 1, 16 kHz) | zh, en | 149.2 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 未知 |
 | `tts.vits.melo.zh-en` | 合成 (說話人: 1, 44.1 kHz) | zh, en | 177.4 MB | MIT | 可以 |
 | `tts.vits.icefall.zh-aishell3` | 合成 (說話人: 174, 8 kHz) | zh | 32.8 MB | 未聲明 | 未知 |
-| `tts.kokoro.multi-lang.v1_1` | 合成 (說話人: 103, 24 kHz) | zh, en | 405.7 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 可以 |
+| `tts.kokoro.multi-lang.v1_1` | 合成 (說話人: 103, 24 kHz) | zh, en | 405.6 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 可以 |
 | `tts.matcha.icefall.zh-baker` | 合成 (說話人: 1, 22.05 kHz) | zh | 81.0 MB | 未聲明, MIT (聲碼器) | 僅限非商業用途 |
 | `tts.vits.piper.en-us-lessac-medium` | 合成 (說話人: 1, 22.05 kHz) | en | 81.1 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | 僅限非商業用途 |
 | `tts.vits.piper.fr-fr-siwis-medium.int8` | 合成 (說話人: 1, 22.05 kHz) | fr | 36.6 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | 僅限非商業用途 |

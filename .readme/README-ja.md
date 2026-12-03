@@ -126,7 +126,7 @@
 
 ******
 
-認識, 句読点, ウェイクワード, 合成, 話者, 音声分析のモデルはそれぞれ 6 MB から 410 MB あるため, APK には含まれません. プラグインは署名付きのモデルカタログを内蔵し, AutoJs6 共有アセットリポジトリの変更不可のリリースからモデルをダウンロードします. ミラーを使えない場合は sherpa-onnx の上流アドレスに切り替え, どちらの経路でもすべてのファイルが SHA-256 の検証に合格してからモデルを有効にします. 1.3.0 のカタログには次のモデルがあります (サイズはインストール後の容量です):
+認識, 句読点, ウェイクワード, 合成, 話者, 音声分析のモデルはそれぞれ 6 MB から 410 MB あるため, APK には含まれません. プラグインは署名付きのモデルカタログを内蔵し, AutoJs6 共有アセットリポジトリの変更不可のリリースからモデルをダウンロードします. ミラーを使えない場合は sherpa-onnx の上流アドレスに切り替え, どちらの経路でもすべてのファイルが SHA-256 の検証に合格してからモデルを有効にします. 1.7.0 のカタログには次のモデルがあります (サイズはインストール後の容量です):
 
 | モデル ID | 用途 | 言語 | サイズ | ライセンス | 商用利用 |
 | --- | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@
 | `tts.matcha.icefall.zh-en` (推奨) | 合成 (話者: 1, 16 kHz) | zh, en | 149.2 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 不明 |
 | `tts.vits.melo.zh-en` | 合成 (話者: 1, 44.1 kHz) | zh, en | 177.4 MB | MIT | 可 |
 | `tts.vits.icefall.zh-aishell3` | 合成 (話者: 174, 8 kHz) | zh | 32.8 MB | 宣言なし | 不明 |
-| `tts.kokoro.multi-lang.v1_1` | 合成 (話者: 103, 24 kHz) | zh, en | 405.7 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 可 |
+| `tts.kokoro.multi-lang.v1_1` | 合成 (話者: 103, 24 kHz) | zh, en | 405.6 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 可 |
 | `tts.matcha.icefall.zh-baker` | 合成 (話者: 1, 22.05 kHz) | zh | 81.0 MB | 宣言なし, MIT (ボコーダー) | 非商用のみ |
 | `tts.vits.piper.en-us-lessac-medium` | 合成 (話者: 1, 22.05 kHz) | en | 81.1 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | 非商用のみ |
 | `tts.vits.piper.fr-fr-siwis-medium.int8` | 合成 (話者: 1, 22.05 kHz) | fr | 36.6 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | 非商用のみ |

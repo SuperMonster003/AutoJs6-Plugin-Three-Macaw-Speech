@@ -297,6 +297,7 @@ D13-D32 据第 1 节派生, 进入对应阶段前可推翻 (推翻点见各条),
 | D291 | 系统语速的取法与读不到时的回退 (P15.6.2) | 读 `Settings.Secure.TTS_DEFAULT_RATE` (系统 `TextToSpeechService` 给没有自设语速的请求用的就是它, 100 = 1.0 倍; 公开常量, 应用可以读). 没有保存值时按框架默认 100 (原生 AVD 就是如此); 读时抛异常, 或值不是正整数时算 "读不到": "语速" 一行写 "系统朗读语速读不到", "系统朗读语速" 一行不提示快慢, 改为点按到系统设置查看. 不拿引擎最近一次请求的语速顶替 (那是请求方应用自己设的语速, 会误导). |
 | D292 | 跳到系统设置的入口与回退 (P15.6.2) | 依次尝试 `com.android.settings.TTS_SETTINGS` (AOSP 的 `Settings$TextToSpeechSettingsActivity`; AVD API 24 / 33 与 OnePlus ColorOS 15 实测都能解析), `Settings.ACTION_ACCESSIBILITY_SETTINGS` (多数系统把文字转语音输出放在无障碍里), `Settings.ACTION_SETTINGS`; 退到后两者时用 toast 提示去系统设置里找 "文字转语音输出" (toast 显示在系统设置之上; snackbar 要等回到设置页才看得到). 日志 `MacawSettings` 记下打开的是哪一个. |
 | D293 | 系统语速的写法 (P15.6.2) | 与试听语速同一个写法 (`%1$.1fx`, `%1$.1f 倍` 等); 不是整十分之一的值 (ColorOS 等可以存任意整数, OnePlus 12-03 实测 128) 用两位小数 (`settings_speed_value_precise`, 如 1.28 倍), 免得 1.28 显示成 1.3. 超出引擎 0.25 - 4 倍范围的值按保存值显示, 不夹. |
+| D294 | 目录第 4 版不补镜像 (P15.7.1, finale F-Q28) | 目录第 4 版只给新增的 `tts.matcha.icefall.zh-en` 打镜像包; 仍只有上游地址的 3 个版本 (`asr.zipformer-streaming.ko.2024-06-16.int8`, `asr.zipformer-streaming.zh.2025-06-30.int8`, `tts.vits.piper.ar-jo-sa-miro-v2-high.int8`) 的 `mirror` 保持为空, 与第 3 版一致, 下载仍走上游 (项目收官, finale 已定不再补镜像). `speech-models-v4` 于 2026-12-03 发布 (Shared-Assets `b7b7891`, 工作流 47120058725), 记录在 `docs/development/catalog-v4-release.md`. |
 
 ---
 
@@ -1209,7 +1210,7 @@ P9.6 已定 no-go (D179): 不等迁移, sherpa-onnx 仍为 1.13.8.
 
 ### P15.7 1.7.0 发布 (吸收 P14.6; 发布门禁 R1 - R5)
 
-- [ ] (资产) P15.7.1 目录第 4 版 (原 P14.6): 维护者签名目录第 4 版并发布 `speech-models-v4` (步骤在 Shared-Assets `speech-models/README.md` 的 Release 4 一节); 内置目录换成签名后的 `catalog-v3.json` 与签名 (`ModelCatalogConfiguration` 的目录版本 4, `locks/speech-catalog.lock`, `BundledCatalogTest`, README 的目录统计), 写 `docs/development/catalog-v4-release.md`.
+- [x] (资产) P15.7.1 目录第 4 版 (原 P14.6): 维护者签名目录第 4 版并发布 `speech-models-v4` (步骤在 Shared-Assets `speech-models/README.md` 的 Release 4 一节); 内置目录换成签名后的 `catalog-v3.json` 与签名 (`ModelCatalogConfiguration` 的目录版本 4, `locks/speech-catalog.lock`, `BundledCatalogTest`, README 的目录统计), 写 `docs/development/catalog-v4-release.md`. 完成 (2026-12-03, macaw-p15-7-release): 维护者用原有类别密钥 `p256-bf5f0f579c7fbef1` 离线签名两份目录, Shared-Assets `b7b7891` 经维护者同意推送, `speech-models-v4` 于 21:51:30 发布 (工作流 47120058725, 1 个模型归档 + 2 份目录与签名共 5 个资产, 下载到空目录后 `verify_release.py` 与 `verify_catalog.py` 通过); 内置目录换成发布 4 (`catalog-v3.json` 1437409 字节, 31 个模型 33 个版本, 中文推荐 `tts.matcha.icefall.zh-en`), `CATALOG_VERSION` 4, 锁文件记两份摘要与发布来源, `BundledCatalogTest` 加 1 例 (发布标签与中文默认音色); README 的目录统计 10 种语言 (模型表前的说明改为 "1.7.0 的目录", Kokoro v1.1 安装后 405.6 MB); `docs/development/catalog-v4-release.md`; 3 个只有上游地址的版本不补镜像 (D294). JVM 652 例通过 (工作机).
 - [ ] (发布) P15.7.2 changelog 十语言定稿 (日期为发布当日), `VERSION_BUILD` = 提交数 + 1; release 候选包冒烟 (D119 / D180 的惯例): 一台真机从 1.6.3 正式包直接升级到候选包, 核对设置与常驻唤醒词保留, 没有显式选默认时中文朗读用新默认音色 (P14), 时间戳, 暂停 / 恢复与自动让出各走一遍 (用 P15.3 / P15.4 的设备脚本, 宿主用含本阶段提交的 6.8.1 调试构建).
 - [ ] (发布) P15.7.3 `prepush_check.py` 通过, 推送 (master 上 `70466ec` 之后的全部本地提交一起), 轻量 tag `v1.7.0`, CI 的 Release 产物与 `SHA256SUMS` 核对, 官方索引登记 (并发注意事项同 P11.5.3). 每一步在子会话内向维护者确认后执行. 不等宿主 6.8.1 公开 (同 1.6.0 的做法): 需要新宿主的脚本接口在文档里标明最低宿主版本.
 

@@ -47,6 +47,15 @@ class BundledCatalogTest {
     }
 
     @Test
+    fun `the bundled catalog is the locked release and recommends the Matcha voice for Chinese speech`() {
+        val catalog = ModelCatalogParser().parse(Files.readAllBytes(RepositoryFiles.path(lock.getValue("catalog.path"))))
+        assertEquals(lock.getValue("catalog.source").substringAfter('@').substringBefore(':'), catalog.releaseTag)
+        // Release 4 (roadmap P15.7.1, D235): Chinese speech without a chosen model uses the Matcha zh-en voice.
+        // zh-CN: 发布 4 (路线图 P15.7.1, D235): 未选择模型的中文朗读使用 Matcha 中英音色.
+        assertEquals("tts.matcha.icefall.zh-en", catalog.recommendedModel("tts", "zh")?.modelId)
+    }
+
+    @Test
     fun `the bundled public key is the pinned family key`() {
         val pem = Files.readAllBytes(RepositoryFiles.path(lock.getValue("public-key.path")))
         val der = CatalogSignatureVerifier.derFromPem(pem)

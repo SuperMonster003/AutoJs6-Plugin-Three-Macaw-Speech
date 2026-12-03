@@ -53,7 +53,7 @@ class PluginRuntimeInfoTest {
                 "speechPause", "speechAutoYield"),
             fields.features,
         )
-        assertEquals("the version of assets/catalog/catalog-v3.json (BundledCatalogTest)", 3, fields.catalogVersion)
+        assertEquals("the version of assets/catalog/catalog-v3.json (BundledCatalogTest)", 4, fields.catalogVersion)
     }
 
     @Test

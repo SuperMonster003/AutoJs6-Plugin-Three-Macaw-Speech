@@ -126,7 +126,7 @@
 
 ******
 
-인식, 문장 부호, 호출어, 합성, 화자, 오디오 분석 모델은 각각 6 MB에서 410 MB라서 APK에 포함하지 않습니다. 플러그인은 서명된 모델 카탈로그를 내장하고, AutoJs6 공유 자산 저장소의 변경할 수 없는 릴리스에서 모델을 내려받으며, 미러를 사용할 수 없으면 sherpa-onnx 원본 주소로 전환합니다. 두 경로 모두 모든 파일이 SHA-256 검사를 통과해야 모델을 사용합니다. 1.3.0 카탈로그에는 다음 모델이 있습니다 (크기는 설치 후 차지하는 공간입니다):
+인식, 문장 부호, 호출어, 합성, 화자, 오디오 분석 모델은 각각 6 MB에서 410 MB라서 APK에 포함하지 않습니다. 플러그인은 서명된 모델 카탈로그를 내장하고, AutoJs6 공유 자산 저장소의 변경할 수 없는 릴리스에서 모델을 내려받으며, 미러를 사용할 수 없으면 sherpa-onnx 원본 주소로 전환합니다. 두 경로 모두 모든 파일이 SHA-256 검사를 통과해야 모델을 사용합니다. 1.7.0 카탈로그에는 다음 모델이 있습니다 (크기는 설치 후 차지하는 공간입니다):
 
 | 모델 ID | 용도 | 언어 | 크기 | 라이선스 | 상업적 이용 |
 | --- | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@
 | `tts.matcha.icefall.zh-en` (추천) | 합성 (화자: 1, 16 kHz) | zh, en | 149.2 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 알 수 없음 |
 | `tts.vits.melo.zh-en` | 합성 (화자: 1, 44.1 kHz) | zh, en | 177.4 MB | MIT | 가능 |
 | `tts.vits.icefall.zh-aishell3` | 합성 (화자: 174, 8 kHz) | zh | 32.8 MB | 선언 없음 | 알 수 없음 |
-| `tts.kokoro.multi-lang.v1_1` | 합성 (화자: 103, 24 kHz) | zh, en | 405.7 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 가능 |
+| `tts.kokoro.multi-lang.v1_1` | 합성 (화자: 103, 24 kHz) | zh, en | 405.6 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | 가능 |
 | `tts.matcha.icefall.zh-baker` | 합성 (화자: 1, 22.05 kHz) | zh | 81.0 MB | 선언 없음, MIT (보코더) | 비상업적 이용만 |
 | `tts.vits.piper.en-us-lessac-medium` | 합성 (화자: 1, 22.05 kHz) | en | 81.1 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | 비상업적 이용만 |
 | `tts.vits.piper.fr-fr-siwis-medium.int8` | 합성 (화자: 1, 22.05 kHz) | fr | 36.6 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | 비상업적 이용만 |

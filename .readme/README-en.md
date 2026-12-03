@@ -126,7 +126,7 @@ The screenshots come from a Sony XQ-DQ72 (Android 13). The dictated text is what
 
 ******
 
-Recognition, punctuation, wake word, synthesis, speaker and audio analysis models take 6 MB to 410 MB each, so they are not bundled with the APK. The plugin carries a signed model catalog and downloads the models from immutable releases of the AutoJs6 shared assets repository, falling back to the upstream sherpa-onnx address when the mirror is unavailable; on both paths every file must pass its SHA-256 check before the model is enabled. The 1.3.0 catalog contains these models (sizes are the space they take once installed):
+Recognition, punctuation, wake word, synthesis, speaker and audio analysis models take 6 MB to 410 MB each, so they are not bundled with the APK. The plugin carries a signed model catalog and downloads the models from immutable releases of the AutoJs6 shared assets repository, falling back to the upstream sherpa-onnx address when the mirror is unavailable; on both paths every file must pass its SHA-256 check before the model is enabled. The 1.7.0 catalog contains these models (sizes are the space they take once installed):
 
 | Model ID | Purpose | Languages | Size | License | Commercial use |
 | --- | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ Recognition, punctuation, wake word, synthesis, speaker and audio analysis model
 | `tts.matcha.icefall.zh-en` (recommended) | Synthesis (speakers: 1, 16 kHz) | zh, en | 149.2 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | Unknown |
 | `tts.vits.melo.zh-en` | Synthesis (speakers: 1, 44.1 kHz) | zh, en | 177.4 MB | MIT | Allowed |
 | `tts.vits.icefall.zh-aishell3` | Synthesis (speakers: 174, 8 kHz) | zh | 32.8 MB | None declared | Unknown |
-| `tts.kokoro.multi-lang.v1_1` | Synthesis (speakers: 103, 24 kHz) | zh, en | 405.7 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | Allowed |
+| `tts.kokoro.multi-lang.v1_1` | Synthesis (speakers: 103, 24 kHz) | zh, en | 405.6 MB | Apache-2.0, GPL-3.0-or-later (espeak-ng-data) | Allowed |
 | `tts.matcha.icefall.zh-baker` | Synthesis (speakers: 1, 22.05 kHz) | zh | 81.0 MB | None declared, MIT (vocoder) | Non-commercial only |
 | `tts.vits.piper.en-us-lessac-medium` | Synthesis (speakers: 1, 22.05 kHz) | en | 81.1 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | Non-commercial only |
 | `tts.vits.piper.fr-fr-siwis-medium.int8` | Synthesis (speakers: 1, 22.05 kHz) | fr | 36.6 MB | MIT, GPL-3.0-or-later (espeak-ng-data) | Non-commercial only |

@@ -168,7 +168,7 @@
       "id": "tts.kokoro.multi-lang.v1_1",
       "kind": "{{ text_model_kind_tts }} ({{ text_model_speakers }}: 103, 24 kHz)",
       "languages": "zh, en",
-      "size": "405.7 MB",
+      "size": "405.6 MB",
       "license": "Apache-2.0, GPL-3.0-or-later (espeak-ng-data)",
       "commercial": "{{ text_model_commercial_yes }}",
       "recommended": false
