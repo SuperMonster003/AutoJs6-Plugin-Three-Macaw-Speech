@@ -423,7 +423,7 @@ Plans, design decisions and progress are tracked as a checklist in ROADMAP.md. U
 
 #### v1.7.0
 
-_2026/11/30_
+_2026/12/04_
 
 - `Hint` The recommended marks changed: on devices with several synthesis models and no default model chosen in the settings, the default voice may change (to Kokoro, for instance). The default model and voices can be chosen in the synthesis group of the settings; a choice already made is not affected
 - `Feature` The synthesis model tts.matcha.icefall.zh-en (Matcha-TTS, Chinese and English, 16 kHz), one clear and loud female voice, as the recommended default Chinese voice: when no default model is chosen in the settings, the Chinese of the system text-to-speech engine, speech.speak() and speech.synthesize() uses it once it is downloaded. AISHELL-3 and MeloTTS are no longer marked as recommended

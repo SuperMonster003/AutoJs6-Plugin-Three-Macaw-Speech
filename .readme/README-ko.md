@@ -423,7 +423,7 @@ native libraries: libsherpa-onnx-jni.so, libonnxruntime.so (sherpa-onnx 1.13.8; 
 
 #### v1.7.0
 
-_2026/11/30_
+_2026/12/04_
 
 - `힌트` 추천 표시가 바뀌었습니다. 설정에서 기본 합성 모델을 고르지 않았고 합성 모델이 여러 개 설치된 기기에서는 기본 음성이 바뀔 수 있습니다 (예: Kokoro). 기본 모델과 음성은 설정의 합성 그룹에서 고를 수 있으며, 이미 고른 것은 바뀌지 않습니다
 - `기능` 합성 모델 tts.matcha.icefall.zh-en (Matcha-TTS, 중국어와 영어, 16 kHz)을 추가했습니다. 또렷하고 큰 여성 음성으로, 추천하는 기본 중국어 음성입니다. 설정에서 기본 모델을 고르지 않았다면 내려받은 뒤 시스템 텍스트 음성 변환 엔진, speech.speak(), speech.synthesize()의 중국어가 이 음성을 사용합니다. AISHELL-3와 MeloTTS에는 더 이상 추천 표시가 없습니다

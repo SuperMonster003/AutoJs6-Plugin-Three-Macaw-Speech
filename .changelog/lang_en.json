@@ -6,7 +6,7 @@
   "changelog_label_dependency": "Dependency",
   "$data": {
     "v1.7.0": {
-      "released_date": "2026/11/30",
+      "released_date": "2026/12/04",
       "hint": [
         "The recommended marks changed: on devices with several synthesis models and no default model chosen in the settings, the default voice may change (to Kokoro, for instance). The default model and voices can be chosen in the synthesis group of the settings; a choice already made is not affected"
       ],

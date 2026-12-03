@@ -423,7 +423,7 @@ Les plans, décisions de conception et l'avancement sont suivis sous forme de li
 
 #### v1.7.0
 
-_2026/11/30_
+_2026/12/04_
 
 - `Note` Les marques de recommandation ont changé: sur les appareils qui ont plusieurs modèles de synthèse et aucun modèle par défaut choisi dans les paramètres, la voix par défaut peut changer (pour Kokoro, par exemple). Le modèle et les voix par défaut se choisissent dans le groupe synthèse des paramètres; un choix déjà fait n'est pas modifié
 - `Fonctionnalité` Ajout du modèle de synthèse tts.matcha.icefall.zh-en (Matcha-TTS, chinois et anglais, 16 kHz), une voix féminine claire et forte, comme voix chinoise par défaut recommandée: si aucun modèle par défaut n'est choisi dans les paramètres, le chinois du moteur de synthèse vocale du système, de speech.speak() et de speech.synthesize() l'utilise dès qu'il est téléchargé. AISHELL-3 et MeloTTS ne sont plus marqués comme recommandés

@@ -423,7 +423,7 @@ Los planes, las decisiones de diseño y el progreso se registran como lista de v
 
 #### v1.7.0
 
-_2026/11/30_
+_2026/12/04_
 
 - `Aviso` Las marcas de recomendado han cambiado: en los dispositivos con varios modelos de síntesis y sin un modelo predeterminado elegido en los ajustes, la voz predeterminada puede cambiar (por ejemplo, a Kokoro). El modelo y las voces predeterminados se eligen en el grupo de síntesis de los ajustes; una elección ya hecha no cambia
 - `Función` Nuevo modelo de síntesis tts.matcha.icefall.zh-en (Matcha-TTS, chino e inglés, 16 kHz), una voz femenina clara y fuerte, como voz china predeterminada recomendada: si no se ha elegido un modelo predeterminado en los ajustes, el chino del motor de texto a voz del sistema, de speech.speak() y de speech.synthesize() la usa una vez descargada. AISHELL-3 y MeloTTS ya no se marcan como recomendados
